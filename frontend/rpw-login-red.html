@@ -153,7 +153,7 @@ body{font-family:'Geist',system-ui,sans-serif;color:var(--ink);background:var(--
         Intră în modul
       </button>
 
-      <div class="hint">Demo — orice cont valid deschide modulul.</div>
+      <div class="hint">Autentificarea se face pe server. Fără conexiune nu se poate intra.</div>
 
       <div class="foot">
         <span>RED ASSISTANCE © 2026</span>
@@ -166,13 +166,14 @@ body{font-family:'Geist',system-ui,sans-serif;color:var(--ink);background:var(--
   </div>
 
 <script>
-// ── Auth: postează la backend-ul Symfony; fără backend → mod demo. ──
+// ── Auth: fail-closed. Doar un răspuns 2xx cu token valid deschide modulul.
+//    Rețea căzută, 5xx, 429 sau răspuns fără token = acces refuzat (AUD-P0-001). ──
 const form=document.getElementById('loginForm'),
       user=document.getElementById('user'),
       pass=document.getElementById('pass'),
       err=document.getElementById('err'),
       APP='rpw-anvelope-red.html',
-      RA_API='https://api.redassistance.net/api';  // ← domeniul backend-ului; gol = demo
+      RA_API='https://api.redassistance.net/api';  // ← domeniul backend-ului (obligatoriu)
 
 // Prefill remembered account
 try{const r=localStorage.getItem('rpw_login_user'); if(r){user.value=r;}}catch(e){}
@@ -207,25 +208,50 @@ form.addEventListener('submit',async function(e){
   err.classList.remove('show'); user.classList.remove('bad'); pass.classList.remove('bad');
   const b=form.querySelector('.btn'); b.style.opacity='.7'; b.lastChild.textContent=' Se deschide…';
 
-  // 1) Backend Symfony configurat → cere JWT.
-  if(RA_API && /^https?:/.test(RA_API)){
-    try{
-      const res=await fetch(RA_API+'/login_check',{
-        method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({username:u,password:p})
-      });
-      if(res.ok){
-        const d=await res.json();
-        if(d && d.token){ try{localStorage.setItem('rpw_jwt',d.token)}catch(e){} return enter(u); }
-      }
-      // backend răspunde dar respinge → eroare reală
-      if(res.status===401||res.status===400) return fail();
-      // backend indisponibil (5xx / rețea) → cade în modul demo
-    }catch(e){/* rețea → demo */}
+  /* AUD-P0-001 — a belépés hibára ZÁR, nem nyit.
+     Korábban csak a 401 és a 400 vezetett elutasításhoz; minden más — 5xx,
+     DNS-hiba, tűzfal, időtúllépés — a demo ágra esett, ahol bármely nem üres
+     jelszó belépett. Aki a backendet elérhetetlenné tette, tetszőleges
+     azonosítóval bejutott.
+
+     Mostantól EGYETLEN ág enged be: a 2xx, amelyben érvényes token érkezett.
+     A hiba nem enyhítő körülmény, hanem tiltó ok. */
+  if(!(RA_API && /^https?:/.test(RA_API))){
+    return fail('Configurație lipsă: serverul de autentificare nu este definit. Contactează administratorul.');
   }
 
-  // 2) Fără backend / indisponibil → mod demo (orice cont nenul intră).
-  setTimeout(()=>enter(u),250);
+  let res;
+  try{
+    res=await fetch(RA_API+'/login_check',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username:u,password:p})
+    });
+  }catch(e){
+    /* Hálózati hiba vagy időtúllépés. Itt lépett korábban demo módba. */
+    return fail('Serverul nu poate fi contactat. Autentificarea nu este posibilă offline.');
+  }
+
+  if(res.status===429){
+    return fail('Prea multe încercări. Așteaptă câteva minute.');
+  }
+  if(res.status>=500){
+    /* A kiszolgáló nem tud dönteni — nem döntünk helyette igennel. */
+    return fail('Serverul are o defecțiune. Autentificarea nu este posibilă acum.');
+  }
+  if(!res.ok){
+    return fail();   /* 401, 403, 400 és minden más 4xx */
+  }
+
+  let d=null;
+  try{ d=await res.json(); }catch(e){ d=null; }
+  /* A 2xx sem elég önmagában: token nélkül nincs munkamenet. */
+  if(!d || typeof d.token!=='string' || d.token.length===0){
+    return fail('Răspuns invalid de la server. Autentificarea a eșuat.');
+  }
+
+  try{ localStorage.setItem('rpw_jwt',d.token); }
+  catch(e){ return fail('Sesiunea nu poate fi salvată în acest browser.'); }
+  return enter(u);
 });
 
 [user,pass].forEach(el=>el.addEventListener('input',()=>{el.classList.remove('bad');err.classList.remove('show');}));
