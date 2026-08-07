@@ -100,10 +100,10 @@ parancsot nem hajt végre.
 
 | Hiba | Mag | Élesben |
 |---|---|---|
-| `AUD-P0-001` belépés nyit hibára | **zárva** (E5) | nyitva — folt nincs alkalmazva |
-| `AUD-P0-002` nincs szerveroldali RBAC | **zárva** (E5) | nyitva — bekötés hátravan |
-| `AUD-P0-003` néma szinkron-adatvesztés | **zárva** (E5) | nyitva — folt nincs alkalmazva |
-| `AUD-P0-005` `postMessage '*'` | **zárva** (E5) | nyitva — folt nincs alkalmazva |
+| `AUD-P0-001` belépés nyit hibára | **zárva** (E5) | **javítva a tárolóban**, telepítve nincs |
+| `AUD-P0-002` nincs szerveroldali RBAC | **zárva** (E5) | nyitva — RLS-bekötés hátravan |
+| `AUD-P0-003` néma szinkron-adatvesztés | **zárva** (E5) | **javítva a tárolóban**, telepítve nincs |
+| `AUD-P0-005` `postMessage '*'` | **zárva** (E5) | **javítva a tárolóban**, telepítve nincs |
 | `AUD-P0-004` szimulált fotó/QR | **nyitva** | nyitva — eszközt igényel (BLK-006) |
 | `AUD-P0-006` titkok a csomagban | `.env.example` kész | **rotáció tulajdonosi döntés** |
 

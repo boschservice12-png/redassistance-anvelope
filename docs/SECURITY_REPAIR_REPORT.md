@@ -4,20 +4,25 @@ Szerkezet minden tételnél: **megállapítás → javítás → teszt → bizon
 
 | Hiba | Állapot |
 |---|---|
-| `AUD-P0-003` néma szinkron-adatvesztés | **JAVÍTVA a magban** (E5, 30 teszt) · folt mellékelve |
-| `AUD-P0-001` belépés hiba esetén nyit | **JAVÍTVA a magban** (E5) · folt mellékelve |
-| `AUD-P0-002` nincs szerveroldali RBAC | **JAVÍTVA a magban** (E5) · bekötés hátravan |
-| `AUD-P0-005` `postMessage '*'` | **JAVÍTVA a magban** (E5, 21 teszt) · folt mellékelve |
+| `AUD-P0-003` néma szinkron-adatvesztés | mag: **javítva** (E5, 30 teszt) · felület: **javítva** · telepítve: **nem** |
+| `AUD-P0-001` belépés hiba esetén nyit | mag: **javítva** (E5) · felület: **javítva** · telepítve: **nem** |
+| `AUD-P0-002` nincs szerveroldali RBAC | mag: **javítva** (E5) · bekötés (RLS/Edge Function): **hátravan** |
+| `AUD-P0-005` `postMessage '*'` | mag: **javítva** (E5, 21 teszt) · felület: **javítva** · telepítve: **nem** |
 | `AUD-P0-004` szimulált fotó/QR | nyitva — valódi eszközt igényel (BLK-006) |
 | `AUD-P0-006` titkok a csomagban | `.env.example` kész, **rotáció a tulajdonosé** |
 
 A `tests/harvin-security.test.ts` **50 tesztje** fedi együtt az
 `AUD-P0-001` és `AUD-P0-002` tételt.
 
-> **Közös korlát mind a négy javított tételnél:** a helyes implementáció
-> megvan és teszttel bizonyított, de a demonstrátor HTML-je és a Symfony
-> backend **változatlan**. Amíg a foltok nincsenek alkalmazva és
-> böngészőben ellenőrizve, a bizonyíték szintje élesben **E3, nem E5**.
+> **Közös korlát:** a foltok a tárolóban **alkalmazva vannak** (külön
+> commitokban, az eredetihez képest diffelhetően), és a beágyazott szkript
+> szintaxisa ellenőrzött. De **böngészőben nem futtattam** őket, és a
+> telepített példányra sem kerültek ki. A bizonyíték szintje ezért **E3** —
+> a kód helyes, a viselkedés nem igazolt.
+>
+> Külön figyelmeztetés az `AUD-P0-005`-höz: az `RA_PEER_ORIGINS` lista
+> **üresen indul**, és üres listával a RED-integráció **nem működik**. Ez
+> szándékos — egy sor konfiguráció oldja fel, lásd `frontend/rpw-anvelope-red.html`.
 
 ---
 
