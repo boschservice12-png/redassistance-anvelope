@@ -3620,6 +3620,45 @@ try{
   'use strict';
   const parentWin = window.parent && window.parent!==window ? window.parent : window.opener;
 
+  /* ══ AUD-P0-005 — beágyazott kommunikáció csak ismert féllel ══════════
+     Korábban mind az öt kimenő üzenet '*' célorigint használt, a bejövő
+     oldalon pedig SEMMILYEN ellenőrzés nem volt. Így bármely beágyazó oldal
+     olvashatta az ügyféladatot (rendszám, név, telefon), és bármely keret
+     küldhetett RA_* parancsot.
+
+     ⚠️ KONFIGURÁCIÓ KÖTELEZŐ: írd be ide a RED alkalmazás PONTOS originjét.
+        Üresen hagyva a csatorna zárva marad — ez szándékos: inkább ne
+        működjön az integráció, mint hogy ügyféladat idegenhez jusson.
+        Példa: ['https://red.example.com']                                */
+  const RA_PEER_ORIGINS = [];            // ← ide a RED origin(ek)
+  const RA_PEER_SOURCE  = 'red';         // a várt küldő azonosítója
+  const RA_SELF_SOURCE  = 'anvelope';
+  const RA_INBOUND_TYPES = ['RA_OPEN_CAR','RA_REQUEST_RECURRENCE','RA_REQUEST_EVALUATION',
+                            'RA_REQUEST_PROGRAMARI','RA_REQUEST_SYNC'];
+
+  let _raWarned=false;
+  function _raChannelClosed(){
+    if(_raWarned) return true;
+    _raWarned=true;
+    console.warn('[RA] RA_PEER_ORIGINS nincs beállítva — a postMessage-csatorna zárva. '+
+                 'Állítsd be a RED pontos originjét a kétirányú integrációhoz.');
+    try{ toast('Canal RED neconfigurat — integrarea este oprită (protecția datelor).','err','RA_CHANNEL'); }catch(e){}
+    return true;
+  }
+
+  /* Kimenő: pontos célorigin, soha '*'. Ha nincs konfigurálva, nem küldünk. */
+  function raSend(type, extra){
+    if(!parentWin) return false;
+    if(RA_PEER_ORIGINS.length===0) return !_raChannelClosed() && false;
+    const payload = Object.assign({ v:1, type, source:RA_SELF_SOURCE }, extra||{});
+    let sent=false;
+    for(const origin of RA_PEER_ORIGINS){
+      if(origin==='*') continue;                       /* soha */
+      try{ parentWin.postMessage(payload, origin); sent=true; }catch(e){}
+    }
+    return sent;
+  }
+
   // ── IN: preia o mașină de la RED și o deschide ──
   function receiveCar(car){
     if(!car) return;
@@ -3648,8 +3687,7 @@ try{
   // ── OUT: cere mașina curentă de la RED (parent răspunde cu RA_OPEN_CAR) ──
   function requestCar(){
     if(!parentWin) return false;
-    try{ parentWin.postMessage({type:'RA_REQUEST_CAR',source:'anvelope'},'*'); return true; }
-    catch(e){ return false; }
+    return raSend('RA_REQUEST_CAR');
   }
 
   // ── OUT: trimite acțiunile de recurență (45 zile) către RED ──
@@ -3657,7 +3695,7 @@ try{
     let rows=[]; try{ rows=recurRows(); }catch(e){ return; }
     const payload={ type:'RA_RECURRENCE', source:'anvelope',
       generatedAt:new Date().toISOString(), reason:reason||'manual', rows };
-    if(parentWin){ try{ parentWin.postMessage(payload,'*'); }catch(e){} }
+    if(parentWin){ raSend(payload.type, payload); }
     return payload;
   }
 
@@ -3678,7 +3716,7 @@ try{
     let rows=[]; try{ rows=evaluationRows(); }catch(e){ return; }
     const payload={ type:'RA_EVALUATION', source:'anvelope',
       generatedAt:new Date().toISOString(), reason:reason||'manual', rows };
-    if(parentWin){ try{ parentWin.postMessage(payload,'*'); }catch(e){} }
+    if(parentWin){ raSend(payload.type, payload); }
     return payload;
   }
 
@@ -3698,7 +3736,7 @@ try{
     let rows=[]; try{ rows=programariRows(); }catch(e){ return; }
     const payload={ type:'RA_PROGRAMARI', source:'anvelope',
       generatedAt:new Date().toISOString(), reason:reason||'manual', rows };
-    if(parentWin){ try{ parentWin.postMessage(payload,'*'); }catch(e){} }
+    if(parentWin){ raSend(payload.type, payload); }
     return payload;
   }
 
@@ -3707,13 +3745,38 @@ try{
 
   // ── Ascultă comenzile de la RED (parent / opener) ──
   window.addEventListener('message', function(ev){
-    const d=ev.data||{};
-    if(d.type==='RA_OPEN_CAR' && d.car)      receiveCar(d.car);
-    else if(d.type==='RA_OPEN_CAR' && d.plate) receiveCar(d);
-    else if(d.type==='RA_REQUEST_RECURRENCE')  pushRecurrence('requested');
-    else if(d.type==='RA_REQUEST_EVALUATION')  pushEvaluations('requested');
-    else if(d.type==='RA_REQUEST_PROGRAMARI')  pushProgramari('requested');
-    else if(d.type==='RA_REQUEST_SYNC')        pushAll('requested');
+    /* AUD-P0-005 — előbb KI küldte, csak azután MIT küldött.
+       Ismeretlen féltől érkező üzenetet nem elemzünk tovább. */
+
+    /* 1) Origin — PONTOS egyezés. A startsWith itt hiba lenne: a
+          "https://red.example.com.evil.tld" átcsúszna rajta. */
+    if(RA_PEER_ORIGINS.length===0) return;                 /* csatorna zárva */
+    if(!ev.origin || ev.origin==='null') return;
+    if(RA_PEER_ORIGINS.indexOf(ev.origin)===-1) return;
+
+    /* 2) Az ablak azonossága. Az engedélyezett origin önmagában kevés:
+          egy azonos originű felugró ablak is küldhetne üzenetet. */
+    if(ev.source !== parentWin) return;
+
+    /* 3) Alak és típus. */
+    const d=ev.data;
+    if(!d || typeof d!=='object' || Array.isArray(d)) return;
+    if(RA_INBOUND_TYPES.indexOf(d.type)===-1) return;
+    /* A source mezőt akkor nézzük, ha a küldő megadja — a régi RED még
+       nem küldi. Ha jelen van és eltér, elutasítjuk. */
+    if(d.source!=null && d.source!==RA_PEER_SOURCE) return;
+
+    /* 4) Törzs — a rendszám DOM-ba és lekérdezésbe kerül, ezért szűk minta. */
+    if(d.type==='RA_OPEN_CAR'){
+      const raw=(d.car && d.car.plate) || d.plate || '';
+      const plate=String(raw).toUpperCase().replace(/[\s.\-]/g,'');
+      if(!/^[A-Z0-9]{4,12}$/.test(plate)) return;
+      return receiveCar(d.car || d);
+    }
+    if(d.type==='RA_REQUEST_RECURRENCE') return pushRecurrence('requested');
+    if(d.type==='RA_REQUEST_EVALUATION') return pushEvaluations('requested');
+    if(d.type==='RA_REQUEST_PROGRAMARI') return pushProgramari('requested');
+    if(d.type==='RA_REQUEST_SYNC')       return pushAll('requested');
   });
 
   // ── Preluare din URL: ?plate=MS20BJU&client=…&tel=…&car=…&km=… ──
@@ -3738,7 +3801,7 @@ try{
   };
 
   // ── Anunță aplicația RED că modulul e gata să primească o mașină ──
-  if(parentWin){ try{ parentWin.postMessage({type:'RA_ANVELOPE_READY',source:'anvelope'},'*'); }catch(e){} }
+  if(parentWin){ raSend('RA_ANVELOPE_READY'); }
 })();
 
 /* ═══ INTERFAȚA RECURENȚĂ → RedAssistance (contract subțire: un CSV) ═══
