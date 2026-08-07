@@ -2450,32 +2450,209 @@ function openRapid(id){
     :'<b style="color:var(--red)">409 DEPO_FULL</b> — nivelul '+(curSet.jante?'J (cu jante)':'S (fără jante)')+' e plin. Extinde topologia în Statistici → sau eliberează poziții.';
   refreshRapid();
 }
+/* ══ AUD-P0-004 — valódi fotó- és QR-bizonyíték ══════════════════════════
+   Korábban a fotó egy boolean volt (RF[f]=!RF[f]), a „szkennelés" pedig
+   RS.set=true. Se fájl, se dekóder, se összehasonlítás — a „2/2 POZE" és a
+   „DUBLU SCAN" semmit nem bizonyított.
+
+   A megkötések és az ellenőrzések a harvin/v1/evidence/ modulokból valók
+   (30 teszt). Itt a felületi rögzítés történik.                          */
+const EV_PHOTO = { rf1:null, rf2:null };      // purpose → bizonyíték-leíró
+const EV_SCAN  = { set:null, loc:null };      // dekódolt QR-leolvasások
+const EV_USED_NONCES = new Set();
+const PHOTO_MIN_BYTES = 8*1024, PHOTO_MAX_BYTES = 12*1024*1024;
+const PHOTO_MIN_LONG = 640, PHOTO_MIN_SHORT = 480;
+const QR_PAIR_WINDOW_S = 60, QR_MAX_AGE_S = 300;
+
+async function _sha256(buf){
+  const d = await crypto.subtle.digest('SHA-256', buf);
+  return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function _imgSize(file){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file), im=new Image();
+    im.onload =()=>{ URL.revokeObjectURL(url); res({w:im.naturalWidth,h:im.naturalHeight}); };
+    im.onerror=()=>{ URL.revokeObjectURL(url); rej(new Error('a fájl nem értelmezhető képként')); };
+    im.src=url;
+  });
+}
+
+/* Valódi felvétel: a kamerát a böngésző nyitja meg (capture attribútum).
+   A gomb már nem állapotot billent, hanem fájlt kér. */
 function rsnap(f){
-  RF[f]=!RF[f];
-  $(f).classList.toggle('ok',RF[f]);
-  $(f).innerHTML=RF[f]
-    ?'<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Poză OK'
-    :'<svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>Poză set #'+(f==='rf1'?'1<br>(ansamblu)':'2<br>(detaliu uzură)');
-  refreshRapid();
+  const inp=document.createElement('input');
+  inp.type='file'; inp.accept='image/jpeg,image/png,image/webp'; inp.capture='environment';
+  inp.onchange=async ()=>{
+    const file=inp.files && inp.files[0];
+    if(!file) return;
+    try{
+      if(['image/jpeg','image/png','image/webp'].indexOf(file.type)===-1)
+        throw new Error('Format neacceptat: '+(file.type||'necunoscut'));
+      if(file.size < PHOTO_MIN_BYTES) throw new Error('Fișier prea mic — nu este o fotografie reală.');
+      if(file.size > PHOTO_MAX_BYTES) throw new Error('Fișier prea mare.');
+
+      const {w,h}=await _imgSize(file);
+      const longSide=Math.max(w,h), shortSide=Math.min(w,h);
+      if(longSide<PHOTO_MIN_LONG || shortSide<PHOTO_MIN_SHORT)
+        throw new Error('Rezoluție insuficientă: '+w+'×'+h);
+
+      const buf=await file.arrayBuffer();
+      const hash=await _sha256(buf);
+
+      /* Ugyanaz a kép kétszer nem két bizonyíték: a duplikátum elfedné,
+         hogy egy kötelező felvétel valójában elmaradt. */
+      for(const k of Object.keys(EV_PHOTO)){
+        if(k!==f && EV_PHOTO[k] && EV_PHOTO[k].sha256===hash)
+          throw new Error('Aceeași fotografie este deja atașată la alt câmp.');
+      }
+
+      EV_PHOTO[f]={
+        sha256:hash, mime:file.type, bytes:file.size, width:w, height:h,
+        capturedAt:new Date(file.lastModified||Date.now()).toISOString(),
+        registeredAt:new Date().toISOString(),
+        purpose:(f==='rf1'?'ansamblu':'uzura'),
+        setId:(curSet&&(curSet.sid||curSet.setId))||null,
+        truth:'OBSERVED', syncState:'LOCAL_SAVED',
+        blob:file
+      };
+      RF[f]=true;
+      $(f).classList.add('ok');
+      /* A rövidített lenyomat látszik: a felhasználó lássa, hogy VAN mit
+         azonosítani — nem csak egy pipa. */
+      $(f).innerHTML='<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>'+
+                     'Poză OK<br><span style="font-size:9px;opacity:.75">'+hash.slice(0,10)+'…</span>';
+      toast('Fotografie înregistrată local (<b>'+w+'×'+h+'</b>) — încă nu este confirmată de server.','','FOTO');
+    }catch(e){
+      RF[f]=false; EV_PHOTO[f]=null;
+      $(f).classList.remove('ok');
+      $(f).innerHTML='<svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>Poză set #'+(f==='rf1'?'1<br>(ansamblu)':'2<br>(detaliu uzură)');
+      toast(String(e.message||e),'err','FOTO_REFUZAT');
+    }
+    refreshRapid();
+  };
+  inp.click();
 }
-function scanSet(){
+/* QR-formátum: RA1:SET:<tenant>:<setId>:<nonce> · RA1:LOC:<tenant>:<slot>:<nonce>
+   A bérlő a kódba van sütve — így egy másik szerviz matricája itt nem
+   lehet érvényes, és ez nem múlik azon, hogy a hívó emlékszik-e rá. */
+const QR_FIELD=/^[A-Za-z0-9_-]{1,64}$/;
+function parseQr(raw){
+  if(typeof raw!=='string'||!raw) return null;
+  const p=raw.trim().split(':');
+  if(p.length!==5) return null;
+  const [pre,kind,tenantId,ref,nonce]=p;
+  if(pre!=='RA1') return null;
+  if(kind!=='SET'&&kind!=='LOC') return null;
+  if(!QR_FIELD.test(tenantId)||!QR_FIELD.test(ref)||!QR_FIELD.test(nonce)) return null;
+  return {kind,tenantId,ref,nonce,raw:raw.trim()};
+}
+
+/* Natív dekóder — nincs külső könyvtár, tehát friss offline indításnál is
+   működik (a CDN-függés külön kockázat volt). Ahol a BarcodeDetector
+   hiányzik, ott képfájlból olvasunk be; kézi beírás NEM szkennelés. */
+async function _decodeQr(){
+  if(!('BarcodeDetector' in window)){
+    return _decodeQrFromFile();
+  }
+  const det=new window.BarcodeDetector({formats:['qr_code']});
+  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  const video=document.createElement('video');
+  video.srcObject=stream; video.setAttribute('playsinline','');
+  await video.play();
+  const started=Date.now();
+  try{
+    while(Date.now()-started < 20000){
+      const codes=await det.detect(video).catch(()=>[]);
+      if(codes && codes.length && codes[0].rawValue) return codes[0].rawValue;
+      await new Promise(r=>setTimeout(r,120));
+    }
+    throw new Error('Nu s-a detectat niciun cod în 20 s.');
+  } finally {
+    stream.getTracks().forEach(t=>t.stop());
+  }
+}
+async function _decodeQrFromFile(){
+  return new Promise((res,rej)=>{
+    const inp=document.createElement('input');
+    inp.type='file'; inp.accept='image/*'; inp.capture='environment';
+    inp.onchange=async ()=>{
+      const f=inp.files&&inp.files[0];
+      if(!f) return rej(new Error('Nicio imagine selectată.'));
+      if(!('BarcodeDetector' in window))
+        return rej(new Error('Acest dispozitiv nu poate decoda coduri QR. Folosește telefonul de atelier.'));
+      try{
+        const det=new window.BarcodeDetector({formats:['qr_code']});
+        const bmp=await createImageBitmap(f);
+        const codes=await det.detect(bmp);
+        if(!codes||!codes.length) return rej(new Error('Codul nu a putut fi citit din imagine.'));
+        res(codes[0].rawValue);
+      }catch(e){ rej(e); }
+    };
+    inp.click();
+  });
+}
+
+async function _scan(kind){
+  const raw=await _decodeQr();
+  const v=parseQr(raw);
+  if(!v) throw new Error('Cod necunoscut — nu este o etichetă RedAssistance.');
+  if(v.kind!==kind) throw new Error('Cod de tip greșit: se aștepta '+kind+'.');
+  if(EV_USED_NONCES.has(v.nonce)) throw new Error('Această citire a fost deja folosită (replay).');
+  return {value:v, decodedAt:new Date().toISOString(), deviceId:(navigator.userAgent||'').slice(0,60)};
+}
+
+async function scanSet(){
   if(!guard('STORE','scan SetQR'))return;
-  RS.set=true;
-  $('stSet').textContent='① QR SET ✓';$('stSet').classList.add('ok');
-  $('stSetId').textContent=(curSet.sid||curSet.setId);
-  toast('SetQR citit: <b>'+(curSet.sid||curSet.setId)+'</b> — sursa de adevăr.','','SCAN 1/2');
+  try{
+    const scan=await _scan('SET');
+    /* A dekódolt értéket TÉNYLEG összehasonlítjuk. Korábban a felület a
+       saját azonosítóját írta ki „beolvasottként", tehát sosem térhetett el. */
+    const expected=String((curSet&&(curSet.sid||curSet.setId))||'');
+    if(scan.value.ref!==expected)
+      throw new Error('Set greșit: eticheta spune '+scan.value.ref+', se aștepta '+expected+'.');
+    EV_SCAN.set=scan; RS.set=true;
+    $('stSet').textContent='① QR SET ✓';$('stSet').classList.add('ok');
+    $('stSetId').textContent=scan.value.ref;
+    toast('SetQR decodat: <b>'+scan.value.ref+'</b>','','SCAN 1/2');
+  }catch(e){
+    EV_SCAN.set=null; RS.set=false;
+    $('stSet').textContent='① QR SET ✕';$('stSet').classList.remove('ok');
+    toast(String(e.message||e),'err','SCAN_REFUZAT');
+  }
   refreshRapid();
 }
-function scanLoc(){
+
+async function scanLoc(){
   if(!guard('STORE','scan LocQR'))return;
-  let r=$('rRaft').value.trim().toUpperCase();
-  if(!r)r=proposeSlot(curSet.jante,curSet.proposedRaft)||'';
-  if(!r){toast('Nivelul necesar e plin — nu există poziție de alocat.','err','409 DEPO_FULL');return}
-  $('rRaft').value=r;
-  RS.loc=true;RS.manual=false;
-  $('stLoc').textContent='② QR RAFT ✓ '+r;$('stLoc').classList.add('ok');
-  toast('LocQR citit: <b>'+r+'</b> · pereche completă în fereastra de 60s.','','SCAN 2/2');
+  try{
+    const scan=await _scan('LOC');
+    const slot=scan.value.ref;
+    if(EV_SCAN.set){
+      const dt=Math.abs(Date.parse(scan.decodedAt)-Date.parse(EV_SCAN.set.decodedAt))/1000;
+      if(dt>QR_PAIR_WINDOW_S)
+        throw new Error('Cele două citiri nu formează o pereche ('+Math.round(dt)+' s).');
+      if(scan.value.tenantId!==EV_SCAN.set.value.tenantId)
+        throw new Error('Etichetele aparțin unor service-uri diferite.');
+    }
+    if(occupiedSlots().indexOf(slot)>=0)
+      throw new Error('Poziția '+slot+' este ocupată.');
+    EV_SCAN.loc=scan; RS.loc=true; RS.manual=false;
+    $('rRaft').value=slot;
+    $('stLoc').textContent='② QR RAFT ✓ '+slot;$('stLoc').classList.add('ok');
+    toast('LocQR decodat: <b>'+slot+'</b>','','SCAN 2/2');
+  }catch(e){
+    EV_SCAN.loc=null; RS.loc=false;
+    $('stLoc').textContent='② QR RAFT ✕';$('stLoc').classList.remove('ok');
+    toast(String(e.message||e),'err','SCAN_REFUZAT');
+  }
   refreshRapid();
+}
+
+/* A foglalt helyek a hiteles állapotból, nem a felület emlékezetéből. */
+function occupiedSlots(){
+  try{ return SETS.filter(x=>x&&x.storage&&x.storage.raft&&x.status!=='DELIVERED')
+                  .map(x=>String(x.storage.raft).toUpperCase()); }
+  catch(e){ return []; }
 }
 function manualRaft(){
   RS.loc=false;RS.manual=true;
