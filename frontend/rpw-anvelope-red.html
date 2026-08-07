@@ -3438,8 +3438,37 @@ window.addEventListener('beforeunload',saveAll);
 const RA_API='https://api.redassistance.net/api';   // ← domeniul backend-ului Symfony
 const RA_TOK=()=>{try{return localStorage.getItem('rpw_jwt')||''}catch(e){return ''}};
 const _hdr=()=>({'Content-Type':'application/json','Authorization':'Bearer '+RA_TOK()});
-const _get=(p)=>fetch(RA_API+p,{headers:_hdr()}).then(r=>r.json());
-const _send=(m,p,b)=>fetch(RA_API+p,{method:m,headers:_hdr(),body:JSON.stringify(b)}).then(r=>r.json());
+/* AUD-P0-003 — a HTTP-státusz ellenőrzése.
+   Korábban itt `.then(r=>r.json())` állt, `r.ok` vizsgálata nélkül. Egy 401
+   vagy 500 válasz JSON törzzsel SIKERESEN feloldódott, így a hívó törölte a
+   kimenő sor elemét egy elutasított írás után is. A dobás állítja helyre a
+   helyes viselkedést: bukott írásnál a munka a sorban marad. */
+async function _http(m,p,b){
+  const res=await fetch(RA_API+p,{
+    method:m, headers:_hdr(),
+    ...(b!==undefined?{body:JSON.stringify(b)}:{})
+  });
+  let body=null;
+  try{ body=await res.json(); }catch(_){ body=null; }
+
+  if(!res.ok){
+    const err=new Error('HTTP '+res.status);
+    err.status=res.status; err.body=body;
+    throw err;
+  }
+  /* A 2xx sem elég önmagában: a szerződés a { data, error } alak.
+     A séma nélküli 200-at sikernek venni ugyanaz a hibaosztály volt. */
+  if(!body||typeof body!=='object'||!('data' in body)){
+    const err=new Error('INVALID_RESPONSE'); err.status=res.status; throw err;
+  }
+  /* A Supabase-alak hibamezője sem dob magától — itt kell dobássá tenni. */
+  if(body.error){
+    const err=new Error('API_ERROR'); err.status=res.status; err.body=body; throw err;
+  }
+  return body;
+}
+const _get =(p)     => _http('GET',p);
+const _send=(m,p,b) => _http(m,p,b);
 function _makeSB(){
   return {from(table){
     const path=table==='gum_sets'?'/sets':table==='gum_meta'?'/meta':'/log';
@@ -3464,23 +3493,81 @@ let SB=null;
 try{if(RA_API&&RA_TOK()&&/^https?:/.test(RA_API))SB=_makeSB();}catch(e){}
 const DIRTY=new Set();let METADIRTY=false;
 const race=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej('timeout'),ms))]);
+/* AUD-P0-003 — a kimenő sor állapota, elemenként.
+   Csak ellenőrzött visszaigazolás üríti a sort; minden más kimenetel
+   megtartja az elemet, és láthatóvá teszi a hibát. Üres catch nincs. */
+const SYNCSTATE=new Map();   // setId → {state,attempts,lastError,nextRetryAt,awaitingReauth}
+const SYNC_BACKOFF=(n)=>Math.min(2000*Math.pow(2,Math.max(0,n-1)),300000);
+
+function _syncFail(id,e){
+  const st=SYNCSTATE.get(id)||{attempts:0};
+  st.attempts=(st.attempts||0)+1;
+  st.lastError=e&&e.status?('HTTP '+e.status):String((e&&e.message)||e);
+  if(e&&(e.status===401||e.status===403)){ st.state='SYNC_PENDING'; st.awaitingReauth=true; st.nextRetryAt=null; }
+  else if(e&&e.status===409){ st.state='SYNC_CONFLICT'; st.nextRetryAt=null; }
+  else if(e&&(e.status===400||e.status===422)){ st.state='SYNC_FAILED'; st.nextRetryAt=null; }
+  else { st.state='SYNC_PENDING'; st.nextRetryAt=Date.now()+SYNC_BACKOFF(st.attempts); }
+  SYNCSTATE.set(id,st);
+  renderSyncBadge();
+}
+
 async function pushDirty(){
   if(!SB)return;
-  const ids=[...DIRTY];
-  for(const id of ids){
+  const now=Date.now();
+  for(const id of [...DIRTY]){
     const s=SETS.find(x=>x.setId===id);if(!s){DIRTY.delete(id);continue}
-    try{await race(SB.from('gum_sets').upsert({id:s.setId,data:s,updated_at:new Date().toISOString()}),4000);DIRTY.delete(id)}catch(e){}
+    const st=SYNCSTATE.get(id);
+    if(st&&st.awaitingReauth)continue;                       /* lejárt tokennel nincs vihar */
+    if(st&&st.nextRetryAt&&st.nextRetryAt>now)continue;      /* visszalépés még tart */
+    try{
+      await race(SB.from('gum_sets').upsert({id:s.setId,data:s,updated_at:new Date().toISOString()}),4000);
+      DIRTY.delete(id);                                      /* CSAK ellenőrzött válasz után */
+      SYNCSTATE.set(id,{state:'SYNC_CONFIRMED',attempts:0,lastError:null,nextRetryAt:null});
+      renderSyncBadge();
+    }catch(e){ _syncFail(id,e); }                            /* az elem MARAD a sorban */
   }
   if(METADIRTY){
-    try{await race(SB.from('gum_meta').upsert({id:'meta',data:{VEHICLES,PARAMS,PROG,SIDC},updated_at:new Date().toISOString()}),4000);METADIRTY=false}catch(e){}
+    try{
+      await race(SB.from('gum_meta').upsert({id:'meta',data:{VEHICLES,PARAMS,PROG,SIDC},updated_at:new Date().toISOString()}),4000);
+      METADIRTY=false;
+    }catch(e){ _syncFail('__meta__',e); }
   }
+}
+
+/* A függőben lévő munka látható. A pontos szám számít: a felhasználónak
+   tudnia kell, mennyi nem ment még fel, és mi akadt el véglegesen. */
+function renderSyncBadge(){
+  const el=document.getElementById('syncBadge'); if(!el)return;
+  const vals=[...SYNCSTATE.values()];
+  const conflict=vals.filter(x=>x.state==='SYNC_CONFLICT').length;
+  const failed=vals.filter(x=>x.state==='SYNC_FAILED').length;
+  const reauth=vals.filter(x=>x.awaitingReauth).length;
+  const pending=DIRTY.size;
+  el.textContent = pending===0 ? 'Sincronizat'
+    : (pending+' în așteptare'
+      + (reauth?(' · '+reauth+' necesită autentificare'):'')
+      + (conflict?(' · '+conflict+' conflict'):'')
+      + (failed?(' · '+failed+' eșuat'):''));
+  el.className='badge '+((failed||conflict)?'err':pending?'warn':'ok');
+}
+
+/* Sikeres újrahitelesítés után a félretett elemek újra esedékesek —
+   ugyanazzal az azonosítóval, tehát a kiszolgálón egy eredmény keletkezik. */
+function onReauthenticated(){
+  for(const st of SYNCSTATE.values()){
+    if(st.awaitingReauth){ st.awaitingReauth=false; st.attempts=0; st.lastError=null; st.nextRetryAt=null; }
+  }
+  renderSyncBadge();
 }
 async function pullAll(){
   if(!SB)return;
   try{
     const r=await race(SB.from('gum_sets').select('id,data'),4000);
     if(r&&r.error)throw r.error;
-    if(!window._sbOk){window._sbOk=true;toast('☁ <b>Cloud conectat</b> — recepția și depozitul văd aceeași bază. Sincronizare la 30s.','','SUPABASE')}
+    /* A visszaigazolt olvasás UTÁN szólalunk meg, nem a kapcsolat
+       létrejöttekor — különben bukott írás mellett is azt állítanánk,
+       hogy a recepció és a depó ugyanazt látja. */
+    if(!window._sbOk){window._sbOk=true;toast('☁ <b>Cloud conectat</b> — date citite de pe server. Sincronizare la 30s.','','SUPABASE')}
     if(r&&r.data)r.data.forEach(row=>{
       if(DIRTY.has(row.id))return; /* a módosításom erősebb, míg fel nem ment */
       const i=SETS.findIndex(x=>x.setId===row.id);
@@ -3493,7 +3580,17 @@ async function pullAll(){
       if(d.SIDC>SIDC)SIDC=d.SIDC;
     }
     saveAll();renderPartener();
-  }catch(e){}
+  }catch(e){
+    /* AUD-P0-003 — elnyelt hiba nincs. Az olvasás bukása nem adatvesztés,
+       de a felhasználónak tudnia kell, hogy amit lát, az elavult lehet. */
+    window._sbOk=false;
+    const el=document.getElementById('syncBadge');
+    if(el){ el.textContent='Server inaccesibil — datele afișate pot fi vechi';
+            el.className='badge err'; }
+    if(e&&(e.status===401||e.status===403)){
+      toast('Sesiune expirată — reautentificare necesară. Datele locale sunt păstrate.','err','401');
+    }
+  }
 }
 if(SB){pullAll();setInterval(pushDirty,3000);setInterval(pullAll,30000);}
 
