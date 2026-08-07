@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RedAssistance · Modul Anvelope — Handoff complet dezvoltare</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%23E23636'/><circle cx='50' cy='50' r='18' fill='%23fff'/></svg>" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#E23636;--red-dark:#C42B2B;--red-soft:#FDEAEA;
+  --ink:#0F141A;--ink-800:#1B2129;--muted:#6B7280;--border:#E8EBEF;--paper:#FAF8F5;
+  --bad:#C81E33;--ok:#1E9D55;--code-bg:#12161C;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Geist',system-ui,sans-serif;color:var(--ink);background:#EDEBE7;
+  -webkit-font-smoothing:antialiased;line-height:1.6;padding:32px 16px}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.sheet{max-width:880px;margin:0 auto 28px;background:var(--paper);border:1px solid var(--border);
+  border-radius:14px;padding:56px 60px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.cover{background:var(--ink-800);color:#fff;position:relative;overflow:hidden;border:0}
+.cover::before{content:'';position:absolute;inset:0;
+  background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.13) 1px,transparent 0);
+  background-size:22px 22px;opacity:.5}
+.cover>*{position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:44px}
+.logo-mark{width:42px;height:42px;border-radius:50%;border:3px solid #9AA1AB;position:relative;flex:none}
+.logo-mark::after{content:'';position:absolute;inset:7px;background:var(--red);border-radius:50%}
+.brand b{font-size:21px;color:#fff;font-weight:700}
+.brand span{font-size:21px;color:#9AA1AB;font-weight:500}
+.cover .eyebrow{font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;font-weight:600;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:16px}
+.cover h1{font-size:40px;line-height:1.1;letter-spacing:-.025em;font-weight:700;margin-bottom:16px;max-width:640px}
+.cover .lead{font-size:16px;color:#C6CBD2;max-width:600px;line-height:1.7}
+.cover .meta{display:flex;gap:32px;margin-top:44px;flex-wrap:wrap}
+.cover .meta div{font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;color:#9AA1AB;letter-spacing:.06em}
+.cover .meta b{display:block;color:#fff;font-size:13px;margin-top:3px;font-weight:600}
+.eyebrow{font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-bottom:12px}
+h2{font-size:26px;letter-spacing:-.02em;font-weight:700;margin-bottom:8px}
+h2 .num{color:var(--red);font-family:'Geist Mono',ui-monospace,monospace;font-size:18px;margin-right:12px}
+h3{font-size:16px;font-weight:600;margin:26px 0 10px;letter-spacing:-.01em}
+p{font-size:15px;color:#333A42;margin-bottom:12px}
+p b,li b{color:var(--ink);font-weight:600}
+.sub{color:var(--muted);font-size:14.5px;margin-bottom:24px}
+ul{margin:0 0 14px 0;padding-left:0;list-style:none}
+li{font-size:14.5px;color:#333A42;padding-left:22px;position:relative;margin-bottom:8px}
+li::before{content:'';position:absolute;left:2px;top:9px;width:7px;height:7px;border-radius:2px;background:var(--red)}
+li.ok::before{background:var(--ok);border-radius:50%}
+li.todo::before{background:var(--muted);border-radius:2px}
+hr{border:0;border-top:1px solid var(--border);margin:20px 0}
+pre{background:var(--code-bg);color:#E6EAF0;border-radius:10px;padding:18px 20px;overflow-x:auto;
+  font-family:'Geist Mono',ui-monospace,monospace;font-size:12.5px;line-height:1.7;margin:14px 0}
+pre .c{color:#7A8493}pre .k{color:#F2836B}pre .s{color:#8FD48F}pre .a{color:#E6C07B}
+code{font-family:'Geist Mono',ui-monospace,monospace;font-size:.9em;background:#EFEDEA;
+  border:1px solid var(--border);border-radius:4px;padding:1px 6px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th{text-align:left;font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:0 12px 8px;border-bottom:1px solid var(--border)}
+td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top;color:#333A42}
+td .mono{font-size:12.5px;color:var(--ink)}
+tr:last-child td{border-bottom:0}
+.note{border:1px solid var(--border);border-left:3px solid var(--red);background:#fff;
+  border-radius:8px;padding:16px 18px;margin:16px 0}
+.note.ok{border-left-color:var(--ok)}
+.note .lab{font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-bottom:6px}
+.note.ok .lab{color:var(--ok)}
+.note p{margin:0;font-size:14px}
+.toc{columns:2;column-gap:36px}
+.toc a{display:block;font-size:14px;color:#333A42;text-decoration:none;padding:5px 0;border-bottom:1px solid var(--border)}
+.toc a:hover{color:var(--red)}
+.toc a .n{font-family:'Geist Mono',ui-monospace,monospace;color:var(--red);font-size:12px;margin-right:10px}
+.flow{display:flex;align-items:stretch;gap:0;margin:22px 0;flex-wrap:wrap}
+.flow .box{flex:1;min-width:150px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+.flow .box.red{border-color:var(--red);border-width:1.5px}
+.flow .box .t{font-family:'Geist Mono',ui-monospace,monospace;font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.flow .box .n{font-size:15px;font-weight:700}
+.flow .box p{font-size:12px;margin:6px 0 0;color:var(--muted)}
+.flow .arrow{display:flex;align-items:center;justify-content:center;padding:0 12px;color:var(--red);font-size:18px;font-weight:600}
+.pill{display:inline-block;font-family:'Geist Mono',ui-monospace,monospace;font-size:10px;font-weight:600;
+  padding:2px 8px;border-radius:999px;letter-spacing:.06em;text-transform:uppercase;margin-left:8px}
+.pill.done{background:var(--ok);color:#fff}.pill.todo{background:var(--red-soft);color:var(--bad)}
+@media print{
+  body{background:#fff;padding:0}
+  .sheet{box-shadow:none;border:0;border-radius:0;margin:0;max-width:none;padding:22mm 18mm;page-break-after:always}
+  pre,.note,.cover,.flow .box.red,.pill{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .toc{columns:2}
+}
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="sheet cover">
+  <div class="brand"><div class="logo-mark"></div><div><b>Red</b><span>Assistance</span></div></div>
+  <div class="eyebrow">Handoff complet · dezvoltare</div>
+  <h1>Modul Anvelope — tot ce a fost construit</h1>
+  <p class="lead">Pachet gata de dezvoltare: un modul autonom de service roți în stil RED ASSISTANCE,
+     cu ecran de login, backend Symfony și punte de integrare bidirecțională cu aplicația RED.
+     Acest document adună toată munca și spune exact ce mai are de făcut echipa de dezvoltare.</p>
+  <div class="meta">
+    <div>Frontend<b>rpw-login-red.html · rpw-anvelope-red.html</b></div>
+    <div>Backend<b>Symfony 7 · API Platform · PostgreSQL · JWT</b></div>
+    <div>Integrare<b>iframe + postMessage (punte RA_*)</b></div>
+    <div>Versiune<b>v1.0 · 2026</b></div>
+  </div>
+</div>
+
+<!-- CUPRINS -->
+<div class="sheet">
+  <div class="eyebrow">Cuprins</div>
+  <h2><span class="num">00</span>Ce conține pachetul</h2>
+  <div class="toc">
+    <a href="#s1"><span class="n">01</span>Arhitectură de ansamblu</a>
+    <a href="#s2"><span class="n">02</span>Livrabile (fișiere)</a>
+    <a href="#s3"><span class="n">03</span>Frontend — modulul &amp; funcțiile</a>
+    <a href="#s4"><span class="n">04</span>Login &amp; autentificare</a>
+    <a href="#s5"><span class="n">05</span>Backend Symfony</a>
+    <a href="#s6"><span class="n">06</span>Puntea de integrare RED</a>
+    <a href="#s7"><span class="n">07</span>Deployment</a>
+    <a href="#s8"><span class="n">08</span>De făcut pe partea RED</a>
+    <a href="#s9"><span class="n">09</span>Reguli &amp; invariante</a>
+    <a href="#s10"><span class="n">10</span>Documente detaliate</a>
+  </div>
+  <div class="note ok" style="margin-top:24px">
+    <div class="lab">Regula de aur</div>
+    <p>Logica de business din frontend rămâne neschimbată. S-a schimbat doar clientul de date
+       (Supabase → shim REST Symfony) și s-au adăugat funcții noi de planificare + puntea de integrare.</p>
+  </div>
+</div>
+
+<!-- 1 ARHITECTURĂ -->
+<div class="sheet" id="s1">
+  <div class="eyebrow">Ansamblu</div>
+  <h2><span class="num">01</span>Arhitectură de ansamblu</h2>
+  <p class="sub">Modul autonom. Atinge RED în exact două puncte; restul îl face sistemul RED.</p>
+  <div class="flow">
+    <div class="box"><div class="t">RED</div><div class="n">Proprietar + mașină</div><p>preia în modul</p></div>
+    <div class="arrow">→</div>
+    <div class="box red"><div class="t">Modul autonom</div><div class="n">Anvelope</div><p>recepție · depozit · schimb · planificare · predare</p></div>
+    <div class="arrow">→</div>
+    <div class="box"><div class="t">RED</div><div class="n">Recurență · semafor · programări</div><p>mesaje T-21/3/1</p></div>
+  </div>
+  <ul>
+    <li><b>Frontend</b> — un singur fișier HTML autonom (fără build), stil RED ASSISTANCE, română.</li>
+    <li><b>Backend</b> — Symfony REST care replică forma răspunsurilor Supabase; un shim de ~40 linii în frontend.</li>
+    <li><b>Integrare</b> — modulul se montează într-un iframe în RED; comunicare prin <code>postMessage</code> (mesaje <code>RA_*</code>).</li>
+  </ul>
+</div>
+
+<!-- 2 LIVRABILE -->
+<div class="sheet" id="s2">
+  <div class="eyebrow">Livrabile</div>
+  <h2><span class="num">02</span>Fișiere din pachet</h2>
+  <pre>redassist-anvelope/
+  README.md                       <span class="c">// pornire rapidă + pasul de config</span>
+  frontend/
+    rpw-login-red.html            <span class="c">// ecran de autentificare (JWT)</span>
+    rpw-anvelope-red.html         <span class="c">// MODULUL (UI RED + shim + punte)</span>
+  backend/                        <span class="c">// API Symfony 7 (31 fișiere)</span>
+    README.md · composer.json · .env
+    config/ · src/Entity · src/Controller · src/Security · migrations/
+  docs/
+    HANDOFF-symfony-backend.html      <span class="c">// specificația backend</span>
+    HANDOFF-integrare-anvelope.html   <span class="c">// contractul de integrare</span></pre>
+  <p>Configurarea unică pentru producție: constanta <code>RA_API</code> (domeniul backend-ului)
+     în ambele fișiere din <code>frontend/</code>. Gol → mod standalone (fără backend), totul funcționează.</p>
+</div>
+
+<!-- 3 FRONTEND -->
+<div class="sheet" id="s3">
+  <div class="eyebrow">Frontend</div>
+  <h2><span class="num">03</span>Modulul &amp; funcțiile</h2>
+  <p class="sub">Ce operează modulul, ecran cu ecran.</p>
+  <h3>Navigație (sidebar RED)</h3>
+  <ul>
+    <li><b>Ziua mea</b> — pultul recepției pe azi: Atelier (posturi) · Recepție · Depozit; buton <b>+ Programare nouă</b>.</li>
+    <li><b>Parteneri</b> — lista de clienți/mașini; buton <b>Preia proprietar (RED)</b> în „Configurare roluri".</li>
+    <li><b>Statistici</b> — acoperire depozit, health, abandon.</li>
+    <li><b>Planificare zi</b> — Gantt pe posturi, cu selector de dată.</li>
+    <li><b>Produse</b> — catalog.</li>
+  </ul>
+  <h3>Funcții adăugate în această iterație <span class="pill done">livrat</span></h3>
+  <ul>
+    <li class="ok"><b>Preluare proprietar din RED</b> — în loc de import ASM; primește partenerul + mașina (marcă/model/VIN) prin punte.</li>
+    <li class="ok"><b>Programare nouă</b> — modal cu nr., client, <b>telefon</b> (baza recurenței), zi, oră, post, tip, clasă (R/jante/RunFlat). Disponibil în Planificare zi ȘI în Ziua mea.</li>
+    <li class="ok"><b>Planificare pe 3 ani înainte</b> — fiecare programare are o zi (<code>x.zi</code>); Gantt-ul filtrează pe zi, cu navigare ‹ › și selector de dată (azi … +3 ani).</li>
+    <li class="ok"><b>Stări de ciclu în Gantt</b> — 8 stări (Adus de client → … → Reprogramare) ca semafor de culoare pe fiecare bloc; clic = avansează starea; legendă completă.</li>
+    <li class="ok"><b>Evaluare → semafor spre RED</b> — health V/G/R trece automat ca <code>verde/galben/rosu</code>.</li>
+  </ul>
+  <div class="note">
+    <div class="lab">Motorul de timp &amp; tarif</div>
+    <p>Durata blocului Gantt și tariful se calculează dintr-o singură clasificare (diametru + jante + RunFlat →
+       clasa A/B/C). Date incomplete → worst-case C. Neschimbat față de versiunea originală.</p>
+  </div>
+</div>
+
+<!-- 4 LOGIN -->
+<div class="sheet" id="s4">
+  <div class="eyebrow">Autentificare</div>
+  <h2><span class="num">04</span>Login &amp; autentificare</h2>
+  <p><code>rpw-login-red.html</code> — panou ink stânga (branding disciplinat) + formular dreapta.
+     Postează la <code>POST /api/login_check</code>, salvează token-ul în <code>localStorage.rpw_jwt</code>,
+     redirect la modul. Fără backend / indisponibil → mod demo (orice cont nenul intră).</p>
+  <ul>
+    <li>Cont + parolă, arată/ascunde parola, „ține-mă conectat" (prefill), comutator RO/HU.</li>
+    <li>La 401 real → mesaj de eroare; la lipsă backend → fallback demo.</li>
+    <li>Gardian recomandat în modul: la 401 pe orice apel, redirect înapoi la login.</li>
+  </ul>
+</div>
+
+<!-- 5 BACKEND -->
+<div class="sheet" id="s5">
+  <div class="eyebrow">Backend</div>
+  <h2><span class="num">05</span>Backend Symfony</h2>
+  <p class="sub">Trei resurse, un contract REST, forma răspunsului identică cu Supabase.</p>
+  <table>
+    <tr><th>Entitate</th><th>Tabelă</th><th>Rol</th></tr>
+    <tr><td class="mono">Tenant</td><td>tenant</td><td>izolare per service</td></tr>
+    <tr><td class="mono">User</td><td>app_user</td><td>rol RBAC + tenant</td></tr>
+    <tr><td class="mono">TireSet</td><td>gum_sets</td><td>set de anvelope (JSONB + coloane cheie)</td></tr>
+    <tr><td class="mono">ServiceMeta</td><td>gum_meta</td><td>config tenant (VEHICLES/PARAMS/PROG/SIDC)</td></tr>
+    <tr><td class="mono">StorageTransaction</td><td>gum_log</td><td>audit INSERT-only, imutabil</td></tr>
+  </table>
+  <h3>Endpoint-uri</h3>
+  <pre>POST /api/login_check      → { token }
+GET  /api/sets             → { data:[{id,data}] }
+PUT  /api/sets/{id}        → upsert (impune invariantele)
+GET  /api/meta             → { data:{id,data} }
+PUT  /api/meta             → upsert config
+POST /api/log              → append (insert-only)
+GET  /api/log?set_id=      → istoric set</pre>
+  <p>Detalii complete (Doctrine, shim, deployment) în <code>docs/HANDOFF-symfony-backend.html</code> și <code>backend/README.md</code>.</p>
+</div>
+
+<!-- 6 PUNTE -->
+<div class="sheet" id="s6">
+  <div class="eyebrow">Integrare</div>
+  <h2><span class="num">06</span>Puntea de integrare RED</h2>
+  <p class="sub">Modulul montat în iframe; comunicare prin postMessage. Mesajele <code>RA_*</code>.</p>
+  <table>
+    <tr><th>Direcție</th><th>Mesaj</th><th>Efect</th></tr>
+    <tr><td class="mono">RED → modul</td><td class="mono">RA_OPEN_CAR</td><td>preia proprietarul + mașina (plate/client/tel/make/model/vin/km)</td></tr>
+    <tr><td class="mono">modul → RED</td><td class="mono">RA_REQUEST_CAR</td><td>„dă-mi mașina curentă" (buton Preia proprietar)</td></tr>
+    <tr><td class="mono">modul → RED</td><td class="mono">RA_RECURRENCE</td><td>acțiuni 45 zile (T-21/3/1, oferte, escaladări)</td></tr>
+    <tr><td class="mono">modul → RED</td><td class="mono">RA_EVALUATION</td><td>rezultat evaluare ca semafor (verde/galben/rosu)</td></tr>
+    <tr><td class="mono">modul → RED</td><td class="mono">RA_PROGRAMARI</td><td>planificarea (zi/oră/post/clasă/stare)</td></tr>
+    <tr><td class="mono">RED → modul</td><td class="mono">RA_REQUEST_SYNC</td><td>cere tot deodată</td></tr>
+    <tr><td class="mono">modul → RED</td><td class="mono">RA_ANVELOPE_READY</td><td>handshake la încărcare</td></tr>
+  </table>
+  <p>API global expus în modul: <code>window.RA_ANVELOPE</code> (<code>receiveCar</code>, <code>requestCar</code>,
+     <code>pushRecurrence</code>, <code>pushEvaluations</code>, <code>pushProgramari</code>, <code>pushAll</code>).
+     Contractul complet, cu forme JSON și exemplu React, în <code>docs/HANDOFF-integrare-anvelope.html</code>.</p>
+</div>
+
+<!-- 7 DEPLOYMENT -->
+<div class="sheet" id="s7">
+  <div class="eyebrow">Livrare</div>
+  <h2><span class="num">07</span>Deployment</h2>
+  <h3>Backend</h3>
+  <pre>cd backend &amp;&amp; composer install
+php bin/console doctrine:database:create
+php bin/console doctrine:migrations:migrate -n
+php bin/console lexik:jwt:generate-keypair
+php bin/console app:seed-demo        <span class="c">// 1 service + 4 useri, parola „demo"</span>
+symfony serve</pre>
+  <h3>Frontend</h3>
+  <ul>
+    <li>Setează <code>RA_API</code> în ambele fișiere din <code>frontend/</code>.</li>
+    <li>Găzduiește <code>frontend/</code> pe subdomeniu (ex. <code>anvelope.redassistance.net</code>) sau servit de Symfony.</li>
+    <li>Test end-to-end: login → set nou → sync → verifică rândul în PostgreSQL.</li>
+  </ul>
+</div>
+
+<!-- 8 DE FĂCUT RED -->
+<div class="sheet" id="s8">
+  <div class="eyebrow">Pe partea RED</div>
+  <h2><span class="num">08</span>Ce mai are de făcut echipa RED</h2>
+  <ul>
+    <li class="todo"><b>Montare iframe</b> — o rută / un tab în RED (ex. <code>/partners/:id/car/:carId</code>) care încarcă modulul (vezi exemplul React din docs).</li>
+    <li class="todo"><b>Handshake + predare mașină</b> — la <code>RA_ANVELOPE_READY</code> și la <code>RA_REQUEST_CAR</code>, răspunde cu <code>RA_OPEN_CAR</code> pentru mașina din context.</li>
+    <li class="todo"><b>Auth</b> — pune JWT-ul RED în <code>localStorage.rpw_jwt</code> la login, sau extinde puntea cu un mesaj <code>RA_AUTH</code>.</li>
+    <li class="todo"><b>Consumatori</b> — ascultă <code>RA_EVALUATION</code> (afișează semaforul în fișa mașinii), <code>RA_PROGRAMARI</code> (calendarul), <code>RA_RECURRENCE</code> (motorul de mesaje WhatsApp).</li>
+    <li class="todo"><b>Backend</b> — implementează cele 7 endpoint-uri (sau adaptează puntea la API-ul RED existent).</li>
+    <li class="todo"><b>RLS / multi-tenant</b> — filtrează totul după <code>tenant_id</code> din JWT.</li>
+  </ul>
+  <div class="note">
+    <div class="lab">Estimare</div>
+    <p>Iframe + punte + auth: ~1 săptămână (MVP utilizabil). Backend Symfony din pachet: ~1–2 săptămâni.
+       Port nativ React (opțional, ulterior): +2–4 săptămâni.</p>
+  </div>
+</div>
+
+<!-- 9 REGULI -->
+<div class="sheet" id="s9">
+  <div class="eyebrow">Reguli</div>
+  <h2><span class="num">09</span>Invariante — impuse server-side</h2>
+  <ul>
+    <li><b>OVERRIDE</b> — motiv obligatoriu, altfel 403; se scrie flag în audit.</li>
+    <li><b>DELIVER</b> — predarea (→ DELIVERED) cere semnătură în payload.</li>
+    <li><b>STORE</b> — depozitarea (→ STORED) cere dublu scan (raft + set).</li>
+    <li><b>Rol snapshot</b> — fiecare tranzacție salvează rolul din JWT, imutabil.</li>
+    <li><b>gum_log</b> — INSERT-only: fără UPDATE, fără DELETE. Dovada auditabilă.</li>
+  </ul>
+  <div class="note">
+    <div class="lab">Stil</div>
+    <p>RED ASSISTANCE: Geist + Geist Mono, semnal-roșu #E23636 folosit rar, hairline 1px, fără gradient,
+       fără emoji în UI, date în mono (nr., VIN, ID, dată, oră).</p>
+  </div>
+</div>
+
+<!-- 10 DOCS -->
+<div class="sheet" id="s10">
+  <div class="eyebrow">Referințe</div>
+  <h2><span class="num">10</span>Documente detaliate</h2>
+  <ul>
+    <li><code>backend/README.md</code> — instalare pas cu pas a API-ului Symfony.</li>
+    <li><code>docs/HANDOFF-symfony-backend.html</code> — specificația tehnică backend (entități, endpoint-uri, shim, RBAC).</li>
+    <li><code>docs/HANDOFF-integrare-anvelope.html</code> — contractul de integrare (mesaje RA_*, forme JSON, exemplu React).</li>
+    <li><code>README.md</code> (rădăcină) — pornire rapidă + pasul unic de configurare.</li>
+  </ul>
+  <hr>
+  <p style="color:var(--muted);font-size:13px;font-family:'Geist Mono',ui-monospace,monospace;letter-spacing:.04em">
+    RED ASSISTANCE · Digital Ecosystem — Modul Anvelope, handoff complet dezvoltare, v1.0 · 2026</p>
+</div>
+
+</body>
+</html>

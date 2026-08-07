@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RedAssistance · Contract de integrare — Modul Anvelope</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%23E23636'/><circle cx='50' cy='50' r='18' fill='%23fff'/></svg>" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#E23636;--red-dark:#C42B2B;--red-soft:#FDEAEA;
+  --ink:#0F141A;--ink-800:#1B2129;--muted:#6B7280;--border:#E8EBEF;--paper:#FAF8F5;
+  --bad:#C81E33;--ok:#1E9D55;--code-bg:#12161C;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Geist',system-ui,sans-serif;color:var(--ink);background:#EDEBE7;
+  -webkit-font-smoothing:antialiased;line-height:1.6;padding:32px 16px}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.sheet{max-width:860px;margin:0 auto 28px;background:var(--paper);border:1px solid var(--border);
+  border-radius:14px;padding:56px 60px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.cover{background:var(--ink-800);color:#fff;position:relative;overflow:hidden;border:0}
+.cover::before{content:'';position:absolute;inset:0;
+  background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.13) 1px,transparent 0);
+  background-size:22px 22px;opacity:.5}
+.cover>*{position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:44px}
+.logo-mark{width:42px;height:42px;border-radius:50%;border:3px solid #9AA1AB;position:relative;flex:none}
+.logo-mark::after{content:'';position:absolute;inset:7px;background:var(--red);border-radius:50%}
+.brand b{font-size:21px;color:#fff;font-weight:700}
+.brand span{font-size:21px;color:#9AA1AB;font-weight:500}
+.cover .eyebrow{font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;font-weight:600;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:16px}
+.cover h1{font-size:38px;line-height:1.1;letter-spacing:-.025em;font-weight:700;margin-bottom:16px;max-width:600px}
+.cover .lead{font-size:16px;color:#C6CBD2;max-width:560px;line-height:1.7}
+.eyebrow{font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-bottom:12px}
+h2{font-size:26px;letter-spacing:-.02em;font-weight:700;margin-bottom:8px}
+h2 .num{color:var(--red);font-family:'Geist Mono',ui-monospace,monospace;font-size:18px;margin-right:12px}
+h3{font-size:16px;font-weight:600;margin:26px 0 10px;letter-spacing:-.01em}
+p{font-size:15px;color:#333A42;margin-bottom:12px}
+p b,li b{color:var(--ink);font-weight:600}
+.sub{color:var(--muted);font-size:14.5px;margin-bottom:24px}
+ul{margin:0 0 14px 0;padding-left:0;list-style:none}
+li{font-size:14.5px;color:#333A42;padding-left:22px;position:relative;margin-bottom:8px}
+li::before{content:'';position:absolute;left:2px;top:9px;width:7px;height:7px;border-radius:2px;background:var(--red)}
+pre{background:var(--code-bg);color:#E6EAF0;border-radius:10px;padding:20px 22px;overflow-x:auto;
+  font-family:'Geist Mono',ui-monospace,monospace;font-size:12.5px;line-height:1.75;margin:14px 0}
+pre .c{color:#7A8493}pre .k{color:#F2836B}pre .s{color:#8FD48F}pre .a{color:#E6C07B}
+code{font-family:'Geist Mono',ui-monospace,monospace;font-size:.9em;background:#EFEDEA;
+  border:1px solid var(--border);border-radius:4px;padding:1px 6px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th{text-align:left;font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:0 12px 8px;border-bottom:1px solid var(--border)}
+td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top;color:#333A42}
+td .mono{font-size:12.5px;color:var(--ink)}
+tr:last-child td{border-bottom:0}
+.note{border:1px solid var(--border);border-left:3px solid var(--red);background:#fff;
+  border-radius:8px;padding:16px 18px;margin:16px 0}
+.note .lab{font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-bottom:6px}
+.note p{margin:0;font-size:14px}
+.flow{display:flex;align-items:stretch;gap:0;margin:22px 0;flex-wrap:wrap}
+.flow .box{flex:1;min-width:180px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:18px 20px}
+.flow .box.red{border-color:var(--red);border-width:1.5px}
+.flow .box .t{font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.flow .box .n{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.flow .box p{font-size:13px;margin:6px 0 0;color:var(--muted)}
+.flow .arrow{display:flex;align-items:center;justify-content:center;padding:0 14px;
+  font-family:'Geist Mono',ui-monospace,monospace;color:var(--red);font-size:20px;font-weight:600}
+hr{border:0;border-top:1px solid var(--border);margin:20px 0}
+@media print{
+  body{background:#fff;padding:0}
+  .sheet{box-shadow:none;border:0;border-radius:0;margin:0;max-width:none;padding:24mm 20mm;page-break-after:always}
+  pre,.note,.cover,.flow .box.red{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="sheet cover">
+  <div class="brand"><div class="logo-mark"></div><div><b>Red</b><span>Assistance</span></div></div>
+  <div class="eyebrow">Contract de integrare</div>
+  <h1>Modulul Anvelope ca modul autonom</h1>
+  <p class="lead">Modulul operează independent. Atinge aplicația RED în exact două puncte:
+     preia o mașină la intrare, întoarce acțiunile de recurență la ieșire. Restul — mesaje,
+     oferte, escaladări — le face sistemul RED. Acest document definește cele două contracte.</p>
+</div>
+
+<!-- 1 · PRINCIPIU -->
+<div class="sheet">
+  <div class="eyebrow">Principiu</div>
+  <h2><span class="num">01</span>Două puncte de contact, atât</h2>
+  <p class="sub">Modulul Anvelope OPEREAZĂ. RedAssistance COMUNICĂ.</p>
+
+  <div class="flow">
+    <div class="box"><div class="t">RED</div><div class="n">Mașina</div><p>partener · nr · telefon · km</p></div>
+    <div class="arrow">→</div>
+    <div class="box red"><div class="t">Modul autonom</div><div class="n">Anvelope</div><p>recepție · depozit · schimb · predare</p></div>
+    <div class="arrow">→</div>
+    <div class="box"><div class="t">RED</div><div class="n">Recurență</div><p>T-21/3/1 · oferte · escaladări</p></div>
+  </div>
+
+  <ul>
+    <li><b>IN</b> — RED predă o mașină modulului. Modulul o deschide și preia întreg fluxul de anvelope.</li>
+    <li><b>OUT</b> — modulul întoarce lista de acțiuni pe 45 de zile. RED trimite mesajele (WhatsApp) și gestionează recurența.</li>
+    <li>Fără cuplare strânsă: modulul nu cunoaște UI-ul RED, RED nu cunoaște logica de depozit.</li>
+  </ul>
+
+  <div class="note">
+    <div class="lab">Autonomie</div>
+    <p>Modulul are propria bază (backend Symfony sau standalone). Dacă puntea lipsește, funcționează
+       de sine stătător — integrarea doar îl alimentează cu mașini și îi colectează rezultatul.</p>
+  </div>
+</div>
+
+<!-- 2 · IN -->
+<div class="sheet">
+  <div class="eyebrow">Contract IN</div>
+  <h2><span class="num">02</span>RED predă o mașină</h2>
+  <p class="sub">Două căi echivalente: parametru de URL (embed simplu) sau postMessage (embed dinamic).</p>
+
+  <h3>Forma obiectului „mașină"</h3>
+  <table>
+    <tr><th>Câmp</th><th>Tip</th><th>Obligatoriu</th><th>Note</th></tr>
+    <tr><td class="mono">plate</td><td>string</td><td>da</td><td>nr. înmatriculare, normalizat automat</td></tr>
+    <tr><td class="mono">client</td><td>string</td><td>—</td><td>nume partener / firmă</td></tr>
+    <tr><td class="mono">tel</td><td>string</td><td>—</td><td>telefon (pentru recurență / WhatsApp)</td></tr>
+    <tr><td class="mono">car</td><td>string</td><td>—</td><td>marcă / model / an (sau vezi make+model)</td></tr>
+    <tr><td class="mono">make</td><td>string</td><td>—</td><td>marca (ex. VOLKSWAGEN) — compusă cu model</td></tr>
+    <tr><td class="mono">model</td><td>string</td><td>—</td><td>model (ex. CRAFTER 30-50)</td></tr>
+    <tr><td class="mono">vin</td><td>string</td><td>—</td><td>serie șasiu (ex. WV1ZZZ2EZC6006215)</td></tr>
+    <tr><td class="mono">km</td><td>number</td><td>—</td><td>ultimul kilometraj cunoscut</td></tr>
+  </table>
+
+  <h3>Calea A — URL (iframe / tab nou)</h3>
+  <pre><span class="c">// RED deschide modulul cu mașina în query-string</span>
+https://anvelope.redassistance.net/rpw-anvelope-red.html
+    ?plate=MS20BJU&amp;client=BEREKMERI%20JUDITH&amp;tel=0740123456
+    &amp;car=RENAULT%20CLIO%20(2020)&amp;km=89400</pre>
+
+  <h3>Calea B — postMessage (iframe montat, schimbă mașina fără reload)</h3>
+  <pre><span class="c">// din aplicația RED (parent), către iframe-ul modulului</span>
+<span class="k">const</span> frame = document.querySelector(<span class="s">'#anvelope-frame'</span>);
+frame.contentWindow.postMessage({
+  type: <span class="s">'RA_OPEN_CAR'</span>,
+  car: { plate:<span class="s">'MS20BJU'</span>, client:<span class="s">'BEREKMERI JUDITH'</span>,
+         tel:<span class="s">'0740123456'</span>, car:<span class="s">'RENAULT CLIO (2020)'</span>, km:89400 }
+}, <span class="s">'*'</span>);</pre>
+
+  <div class="note">
+    <div class="lab">Ready handshake</div>
+    <p>La încărcare, modulul emite <code>postMessage({type:'RA_ANVELOPE_READY'})</code> către parent.
+       Așteaptă acest mesaj înainte de a trimite <code>RA_OPEN_CAR</code>, ca să nu-l pierzi.</p>
+  </div>
+
+  <h3>Calea C — modulul cere mașina (buton „Preia proprietar (RED)")</h3>
+  <p>În locul importului ASM, operatorul apasă <b>Preia proprietar (RED)</b> în modul. Modulul
+     cere mașina curentă, iar RED răspunde cu <code>RA_OPEN_CAR</code> pentru mașina deschisă
+     acum în aplicație (partenerul + vehiculul din <code>/partners/:id/car/:carId</code>).</p>
+  <pre><span class="c">// modul → RED: „dă-mi mașina pe care o vede operatorul acum"</span>
+frame.contentWindow ← <span class="c">(din modul)</span> parent.postMessage({ type:<span class="s">'RA_REQUEST_CAR'</span> }, <span class="s">'*'</span>);
+
+<span class="c">// RED ascultă și răspunde cu mașina din context</span>
+window.addEventListener(<span class="s">'message'</span>, (ev) =&gt; {
+  <span class="k">if</span> (ev.data?.type === <span class="s">'RA_REQUEST_CAR'</span>) {
+    frame.contentWindow.postMessage({ type:<span class="s">'RA_OPEN_CAR'</span>, car: currentCar() }, <span class="s">'*'</span>);
+  }
+});</pre>
+</div>
+
+<!-- 3 · OUT -->
+<div class="sheet">
+  <div class="eyebrow">Contract OUT</div>
+  <h2><span class="num">03</span>Modulul întoarce recurența</h2>
+  <p class="sub">Acțiunile următoarelor 45 de zile — RED le transformă în mesaje.</p>
+
+  <h3>Cum cere RED datele</h3>
+  <pre><span class="c">// parent → modul: „dă-mi acțiunile"</span>
+frame.contentWindow.postMessage({ type:<span class="s">'RA_REQUEST_RECURRENCE'</span> }, <span class="s">'*'</span>);
+
+<span class="c">// modul → parent: răspunsul</span>
+window.addEventListener(<span class="s">'message'</span>, (ev) =&gt; {
+  <span class="k">if</span> (ev.data?.type === <span class="s">'RA_RECURRENCE'</span>) {
+    ev.data.rows.forEach(r =&gt; scheduleInRed(r));   <span class="c">// motorul RED de recurență</span>
+  }
+});</pre>
+
+  <h3>Forma payload-ului</h3>
+  <pre>{
+  type: <span class="s">'RA_RECURRENCE'</span>, source: <span class="s">'anvelope'</span>,
+  generatedAt: <span class="s">'2026-07-07T09:00:00.000Z'</span>, reason: <span class="s">'requested'</span>,
+  rows: [
+    { telefon:<span class="s">'0740123456'</span>, client:<span class="s">'BEREKMERI JUDITH'</span>, nr:<span class="s">'MS20BJU'</span>,
+      set:<span class="s">'SZK-2025-000187'</span>, actiune:<span class="s">'T-21 control'</span>,
+      data:<span class="s">'2026-09-10'</span>, detaliu:<span class="s">'schimb programat: 2026-10-01'</span> },
+    { telefon:<span class="s">'…'</span>, client:<span class="s">'…'</span>, nr:<span class="s">'…'</span>, set:<span class="s">'…'</span>,
+      actiune:<span class="s">'OFERTA anvelope noi'</span>, data:<span class="s">'URGENT'</span>, detaliu:<span class="s">'health ROSU'</span> }
+  ]
+}</pre>
+
+  <table>
+    <tr><th>Câmp rând</th><th>Note</th></tr>
+    <tr><td class="mono">telefon</td><td>destinatar WhatsApp</td></tr>
+    <tr><td class="mono">client · nr</td><td>partener + nr. înmatriculare</td></tr>
+    <tr><td class="mono">set</td><td>id-ul setului (SZK-…)</td></tr>
+    <tr><td class="mono">actiune</td><td>T-21 / T-3 / T-1 · OFERTA anvelope noi · ESCALADARE evaluare</td></tr>
+    <tr><td class="mono">data</td><td>data acțiunii (ISO) sau <code>URGENT</code></td></tr>
+    <tr><td class="mono">detaliu</td><td>context pentru mesaj</td></tr>
+  </table>
+
+  <div class="note">
+    <div class="lab">Fallback fără punte</div>
+    <p>Dacă integrarea nu e activă, același set de rânduri se exportă ca <b>CSV</b>
+       (butonul „Export recurență") și se importă manual în RED — contractul de date e identic.</p>
+  </div>
+
+  <h3>RA_EVALUATION — rezultatul evaluării ca semafor</h3>
+  <p>La fiecare evaluare salvată, modulul emite automat <code>RA_EVALUATION</code> (și la cerere,
+     <code>RA_REQUEST_EVALUATION</code>). Fiecare rând poartă starea ca <b>semafor</b>:
+     <code>verde</code> / <code>galben</code> / <code>rosu</code>.</p>
+  <pre>{ type:<span class="s">'RA_EVALUATION'</span>, source:<span class="s">'anvelope'</span>, rows:[
+  { plate:<span class="s">'MS20BJU'</span>, client:<span class="s">'BEREKMERI JUDITH'</span>, set:<span class="s">'SZK-2025-000187'</span>,
+    health:<span class="s">'V'</span>, semafor:<span class="s">'verde'</span>,        <span class="c">// V=verde · G=galben · R=rosu</span>
+    meas:[6.0,6.1,5.6,5.8], legalMin:<span class="k">false</span>, defects:[], nextChange:<span class="s">'2026-10-01'</span> }
+]}</pre>
+
+  <h3>RA_PROGRAMARI — planificarea (până la 3 ani înainte)</h3>
+  <p>La fiecare programare adăugată, modulul emite <code>RA_PROGRAMARI</code> (și la cerere,
+     <code>RA_REQUEST_PROGRAMARI</code>). Un singur <code>RA_REQUEST_SYNC</code> cere tot (recurență + evaluări + programări).</p>
+  <pre>{ type:<span class="s">'RA_PROGRAMARI'</span>, source:<span class="s">'anvelope'</span>, rows:[
+  { plate:<span class="s">'MS20BJU'</span>, client:<span class="s">'BEREKMERI J.'</span>, tel:<span class="s">'0740…'</span>,
+    zi:<span class="s">'2026-10-01'</span>, ora:<span class="s">'08:00'</span>, post:1, tip:<span class="s">'pick'</span>,
+    clasa:<span class="s">'A'</span>, durata:30, stare:<span class="s">'prog'</span> }
+]}</pre>
+</div>
+
+<!-- 4 · EMBED -->
+<div class="sheet">
+  <div class="eyebrow">Implementare</div>
+  <h2><span class="num">04</span>Montarea în aplicația React RED</h2>
+  <p class="sub">Un component-punte de ~40 de linii. Modulul rămâne un fișier separat.</p>
+
+  <pre><span class="k">function</span> <span class="a">AnvelopeModule</span>({ car }) {
+  <span class="k">const</span> ref = useRef(null);
+  <span class="k">const</span> [ready, setReady] = useState(<span class="k">false</span>);
+
+  useEffect(() =&gt; {
+    <span class="k">function</span> onMsg(ev) {
+      <span class="k">const</span> d = ev.data || {};
+      <span class="k">if</span> (d.type === <span class="s">'RA_ANVELOPE_READY'</span>) setReady(<span class="k">true</span>);
+      <span class="k">if</span> (d.type === <span class="s">'RA_RECURRENCE'</span>) redRecurrence.ingest(d.rows);
+    }
+    window.addEventListener(<span class="s">'message'</span>, onMsg);
+    <span class="k">return</span> () =&gt; window.removeEventListener(<span class="s">'message'</span>, onMsg);
+  }, []);
+
+  <span class="c">// când modulul e gata ȘI avem o mașină → predă-o</span>
+  useEffect(() =&gt; {
+    <span class="k">if</span> (ready &amp;&amp; car) ref.current?.contentWindow.postMessage(
+      { type:<span class="s">'RA_OPEN_CAR'</span>, car }, <span class="s">'*'</span>);
+  }, [ready, car]);
+
+  <span class="k">return</span> &lt;iframe ref={ref} title=<span class="s">"Anvelope"</span>
+     src=<span class="s">"https://anvelope.redassistance.net/rpw-anvelope-red.html"</span>
+     style={{ width:<span class="s">'100%'</span>, height:<span class="s">'100%'</span>, border:0 }} /&gt;;
+}</pre>
+
+  <h3>Pași de integrare</h3>
+  <ul>
+    <li>Găzduiește <code>rpw-anvelope-red.html</code> (+ login) pe un subdomeniu, ex. <code>anvelope.redassistance.net</code>.</li>
+    <li>Adaugă o rută / un tab în RED (ex. în <code>/partners/:id/car/:carId</code>) care montează <code>&lt;AnvelopeModule car={…} /&gt;</code>.</li>
+    <li>Trece token-ul de auth: modulul citește <code>localStorage.rpw_jwt</code> — pune-l acolo la login, sau extinde puntea cu un mesaj <code>RA_AUTH</code>.</li>
+    <li>Colectează <code>RA_RECURRENCE</code> în motorul de recurență RED.</li>
+    <li>Opțional, API direct: <code>window.RA_ANVELOPE.receiveCar(car)</code> și <code>window.RA_ANVELOPE.recurRows()</code> sunt expuse global în modul.</li>
+  </ul>
+
+  <hr>
+  <p style="color:var(--muted);font-size:13px;font-family:'Geist Mono',ui-monospace,monospace;letter-spacing:.04em">
+    RED ASSISTANCE · Digital Ecosystem — contract de integrare Modul Anvelope, v1.0 · 2026</p>
+</div>
+
+</body>
+</html>

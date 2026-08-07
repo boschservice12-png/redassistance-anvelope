@@ -1,0 +1,43 @@
+security:
+    password_hashers:
+        App\Entity\User:
+            algorithm: auto
+
+    providers:
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: username
+
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            security: false
+
+        # Login: primește { username, password } → întoarce { token }
+        login:
+            pattern: ^/api/login_check$
+            stateless: true
+            json_login:
+                check_path: /api/login_check
+                username_path: username
+                password_path: password
+                success_handler: lexik_jwt_authentication.handler.authentication_success
+                failure_handler: lexik_jwt_authentication.handler.authentication_failure
+
+        # Toate celelalte rute /api cer JWT valid
+        api:
+            pattern: ^/api
+            stateless: true
+            provider: app_user_provider
+            jwt: ~
+
+    access_control:
+        - { path: ^/api/login_check, roles: PUBLIC_ACCESS }
+        - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
+
+    role_hierarchy:
+        ROLE_RECEPTIE:   ROLE_USER
+        ROLE_DEPOZITAR:  ROLE_USER
+        ROLE_MESTER:     [ROLE_USER, ROLE_OVERRIDE]
+        ROLE_ADMIN:      [ROLE_MESTER, ROLE_DEPOZITAR, ROLE_RECEPTIE, ROLE_RBAC_ADMIN]

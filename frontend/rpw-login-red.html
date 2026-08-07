@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RedAssistance · Autentificare</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%23E23636'/><circle cx='50' cy='50' r='18' fill='%23fff'/></svg>" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#E23636;--red-dark:#C42B2B;--red-soft:#FDEAEA;
+  --ink:#0F141A;--ink-800:#1B2129;--muted:#6B7280;--border:#E8EBEF;--paper:#FAF8F5;
+  --bad:#C81E33;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Geist',system-ui,sans-serif;color:var(--ink);background:var(--paper);
+  -webkit-font-smoothing:antialiased;display:flex;min-height:100%}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+
+/* ── Left ink panel ── */
+.left{flex:1.1;background:var(--ink-800);color:#fff;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:space-between;padding:56px 64px}
+.left::before{content:'';position:absolute;inset:0;
+  background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.14) 1px,transparent 0);
+  background-size:22px 22px;opacity:.5}
+.left::after{content:'';position:absolute;right:-140px;bottom:-160px;width:520px;height:520px;
+  border:64px solid rgba(255,255,255,.03);border-radius:50%}
+.left>*{position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:12px}
+.logo-mark{width:44px;height:44px;border-radius:50%;border:3px solid #9AA1AB;position:relative;flex:none}
+.logo-mark::after{content:'';position:absolute;inset:7px;background:var(--red);border-radius:50%}
+.brand b{font-size:22px;color:#fff;font-weight:700}
+.brand span{font-size:22px;color:#9AA1AB;font-weight:500}
+.brand .eco{font-family:'Geist Mono',ui-monospace,monospace;font-size:8.5px;font-weight:600;
+  letter-spacing:2.4px;color:var(--red);margin-top:3px}
+.pitch{max-width:460px}
+.pitch .eyebrow{font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;color:#9AA1AB;margin-bottom:20px}
+.pitch h1{font-size:38px;line-height:1.12;letter-spacing:-.025em;font-weight:700;margin-bottom:20px}
+.pitch p{font-size:15.5px;line-height:1.7;color:#C6CBD2;max-width:400px}
+.values{display:flex;gap:26px;flex-wrap:wrap}
+.values div{font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.1em;
+  text-transform:uppercase;color:#9AA1AB;display:flex;align-items:center;gap:8px}
+.values div::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--red)}
+
+/* ── Right form panel ── */
+.right{flex:1;display:flex;align-items:center;justify-content:center;padding:40px}
+.card{width:100%;max-width:380px}
+.card .top{font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.card h2{font-size:26px;letter-spacing:-.02em;font-weight:700;margin-bottom:6px}
+.card .sub{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:30px}
+.fld{margin-bottom:18px}
+.fld label{display:block;font-size:13px;font-weight:600;margin-bottom:7px}
+.fld label .req{color:var(--red);margin-left:3px}
+.inp{width:100%;height:44px;padding:0 14px;font-family:inherit;font-size:15px;color:var(--ink);
+  background:#fff;border:1px solid #D7DBE2;border-radius:6px;transition:border-color .12s,box-shadow .12s}
+.inp::placeholder{color:#A9AEB6}
+.inp:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(226,54,54,.22)}
+.inp.bad{border-color:var(--bad);box-shadow:0 0 0 3px rgba(200,30,51,.16)}
+.pwwrap{position:relative}
+.pwwrap .toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;
+  border:0;cursor:pointer;color:var(--muted);font-family:'Geist Mono',ui-monospace,monospace;
+  font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.rowline{display:flex;align-items:center;justify-content:space-between;margin:6px 0 22px}
+.rowline label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer}
+.rowline input{width:16px;height:16px;accent-color:var(--red)}
+.rowline a{font-size:13px;color:var(--red);text-decoration:none;font-weight:500}
+.rowline a:hover{text-decoration:underline}
+.btn{width:100%;height:46px;background:var(--red);color:#fff;border:0;border-radius:6px;
+  font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background .12s,transform .08s;
+  display:flex;align-items:center;justify-content:center;gap:9px}
+.btn:hover{background:var(--red-dark)}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:18px;height:18px}
+.err{display:none;background:var(--red-soft);border:1px solid #F3C6C8;color:var(--bad);
+  font-size:13px;font-weight:500;padding:11px 13px;border-radius:6px;margin-bottom:18px;
+  align-items:center;gap:9px}
+.err.show{display:flex}
+.err .mono{font-size:14px}
+.foot{margin-top:34px;padding-top:22px;border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted)}
+.lang{display:flex;gap:2px;font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;font-weight:600}
+.lang button{background:none;border:0;cursor:pointer;color:#B8BCC4;padding:3px 6px;border-radius:4px;
+  letter-spacing:.06em}
+.lang button.on{color:var(--ink);background:#EFEDEA}
+.hint{margin-top:14px;font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#B8BCC4;
+  text-align:center;line-height:1.7}
+
+@media(max-width:860px){
+  .left{display:none}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+
+  <div class="left">
+    <div class="brand">
+      <div class="logo-mark"></div>
+      <div><b>Red</b><span>Assistance</span><div class="eco">DIGITAL ECOSYSTEM</div></div>
+    </div>
+
+    <div class="pitch">
+      <div class="eyebrow">Modul Anvelope · Service roți</div>
+      <h1>Documentăm. Păstrăm istoricul. Predăm cu semnătură.</h1>
+      <p>Platformă pentru managementul sezonier al anvelopelor — depozit pe rafturi,
+         schimb de sezon, planificarea zilei și predare verificabilă. Clientul nu cumpără
+         promisiuni, ci date.</p>
+    </div>
+
+    <div class="values">
+      <div>Disciplină</div>
+      <div>Claritate</div>
+      <div>Responsabilitate</div>
+    </div>
+  </div>
+
+  <div class="right">
+    <form class="card" id="loginForm" autocomplete="on" novalidate>
+      <div class="top">Acces service</div>
+      <h2>Autentificare</h2>
+      <div class="sub">Introdu datele contului de service pentru a deschide modulul Anvelope.</div>
+
+      <div class="err" id="err">
+        <span class="mono">✕</span>
+        <span>Cont sau parolă incorecte. Verifică datele și încearcă din nou.</span>
+      </div>
+
+      <div class="fld">
+        <label>Cont service<span class="req">•</span></label>
+        <input class="inp" id="user" type="text" name="username" placeholder="service@atelier.ro" autofocus>
+      </div>
+
+      <div class="fld">
+        <label>Parolă<span class="req">•</span></label>
+        <div class="pwwrap">
+          <input class="inp" id="pass" type="password" name="password" placeholder="••••••••">
+          <button type="button" class="toggle" id="pwToggle">Arată</button>
+        </div>
+      </div>
+
+      <div class="rowline">
+        <label><input type="checkbox" id="remember" checked> Ține-mă conectat</label>
+        <a href="#" onclick="return false">Am uitat parola</a>
+      </div>
+
+      <button type="submit" class="btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Intră în modul
+      </button>
+
+      <div class="hint">Demo — orice cont valid deschide modulul.</div>
+
+      <div class="foot">
+        <span>RED ASSISTANCE © 2026</span>
+        <div class="lang">
+          <button type="button" class="on" data-l="ro">RO</button>
+          <button type="button" data-l="hu">HU</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+<script>
+// ── Auth: postează la backend-ul Symfony; fără backend → mod demo. ──
+const form=document.getElementById('loginForm'),
+      user=document.getElementById('user'),
+      pass=document.getElementById('pass'),
+      err=document.getElementById('err'),
+      APP='rpw-anvelope-red.html',
+      RA_API='https://api.redassistance.net/api';  // ← domeniul backend-ului; gol = demo
+
+// Prefill remembered account
+try{const r=localStorage.getItem('rpw_login_user'); if(r){user.value=r;}}catch(e){}
+
+document.getElementById('pwToggle').onclick=function(){
+  const on=pass.type==='password'; pass.type=on?'text':'password'; this.textContent=on?'Ascunde':'Arată';
+};
+
+function fail(msg){
+  err.querySelector('span:last-child').textContent=msg||'Cont sau parolă incorecte. Verifică datele și încearcă din nou.';
+  err.classList.add('show'); pass.classList.add('bad');
+  const b=form.querySelector('.btn'); b.style.opacity=''; b.lastChild.textContent=' Intră în modul';
+}
+function enter(u){
+  try{
+    localStorage.setItem('rpw_auth','1');
+    if(document.getElementById('remember').checked) localStorage.setItem('rpw_login_user',u);
+    else localStorage.removeItem('rpw_login_user');
+  }catch(e){}
+  location.href=APP;
+}
+
+form.addEventListener('submit',async function(e){
+  e.preventDefault();
+  const u=user.value.trim(), p=pass.value.trim();
+  if(!u||!p){
+    err.classList.add('show');
+    (!u?user:pass).classList.add('bad');
+    (!u?user:pass).focus();
+    return;
+  }
+  err.classList.remove('show'); user.classList.remove('bad'); pass.classList.remove('bad');
+  const b=form.querySelector('.btn'); b.style.opacity='.7'; b.lastChild.textContent=' Se deschide…';
+
+  // 1) Backend Symfony configurat → cere JWT.
+  if(RA_API && /^https?:/.test(RA_API)){
+    try{
+      const res=await fetch(RA_API+'/login_check',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({username:u,password:p})
+      });
+      if(res.ok){
+        const d=await res.json();
+        if(d && d.token){ try{localStorage.setItem('rpw_jwt',d.token)}catch(e){} return enter(u); }
+      }
+      // backend răspunde dar respinge → eroare reală
+      if(res.status===401||res.status===400) return fail();
+      // backend indisponibil (5xx / rețea) → cade în modul demo
+    }catch(e){/* rețea → demo */}
+  }
+
+  // 2) Fără backend / indisponibil → mod demo (orice cont nenul intră).
+  setTimeout(()=>enter(u),250);
+});
+
+[user,pass].forEach(el=>el.addEventListener('input',()=>{el.classList.remove('bad');err.classList.remove('show');}));
+
+// Language toggle (visual demo)
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=function(){
+  document.querySelectorAll('.lang button').forEach(x=>x.classList.remove('on'));
+  this.classList.add('on');
+});
+</script>
+</body>
+</html>

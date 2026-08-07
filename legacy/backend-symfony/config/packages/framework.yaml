@@ -1,0 +1,12 @@
+framework:
+    secret: '%env(APP_SECRET)%'
+    session: false
+    http_method_override: false
+    handle_all_throwables: true
+    php_errors:
+        log: true
+
+when@prod:
+    framework:
+        router:
+            strict_requirements: null

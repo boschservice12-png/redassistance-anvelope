@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RedAssistance · Modul Anvelope — Demo &amp; documentație</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%23E23636'/><circle cx='50' cy='50' r='18' fill='%23fff'/></svg>" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#E23636;--red-dark:#C42B2B;--red-soft:#FDEAEA;
+  --ink:#0F141A;--ink-800:#1B2129;--muted:#6B7280;--border:#E8EBEF;--paper:#FAF8F5;
+  --bad:#C81E33;--ok:#1E9D55;--code-bg:#12161C;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+a{color:var(--red);text-decoration:none}
+a:hover{color:var(--red-dark)}
+body{font-family:'Geist',system-ui,sans-serif;color:var(--ink);background:var(--paper);
+  -webkit-font-smoothing:antialiased;line-height:1.6}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+
+/* ── Topbar ── */
+.top{display:flex;align-items:center;gap:12px;padding:22px 0;border-bottom:1px solid var(--border)}
+.logo-mark{width:36px;height:36px;border-radius:50%;border:3px solid #9AA1AB;position:relative;flex:none}
+.logo-mark::after{content:'';position:absolute;inset:6px;background:var(--red);border-radius:50%}
+.top b{font-size:18px;color:var(--red);font-weight:700}
+.top span{font-size:18px;color:#5A5A5A;font-weight:500}
+.top .eco{font-family:'Geist Mono',ui-monospace,monospace;font-size:8px;font-weight:600;letter-spacing:2.2px;color:var(--red);margin-top:2px}
+.top .right{margin-left:auto;font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+/* ── Hero ── */
+.hero{background:var(--ink-800);color:#fff;border-radius:16px;margin:32px 0;padding:52px 56px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.12) 1px,transparent 0);background-size:22px 22px;opacity:.5}
+.hero>*{position:relative;z-index:1}
+.hero .eyebrow{font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:16px}
+.hero h1{font-size:38px;line-height:1.1;letter-spacing:-.025em;font-weight:700;margin-bottom:16px;max-width:640px}
+.hero p{font-size:16px;color:#C6CBD2;max-width:600px;line-height:1.7;margin-bottom:28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:13px 24px;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;border:0}
+.btn.primary{background:var(--red);color:#fff}
+.btn.primary:hover{background:var(--red-dark)}
+.btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.28)}
+.btn.ghost:hover{background:rgba(255,255,255,.08)}
+.btn svg{width:18px;height:18px}
+
+/* ── Section ── */
+.sec{margin:44px 0}
+.sec .lab{font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-bottom:10px}
+.sec h2{font-size:24px;letter-spacing:-.02em;font-weight:700;margin-bottom:6px}
+.sec .sub{color:var(--muted);font-size:14.5px;margin-bottom:22px;max-width:640px}
+
+/* ── Preview frame ── */
+.frame{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.frame .bar{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--border);background:#F6F4F1}
+.frame .bar i{width:11px;height:11px;border-radius:50%;background:#D7DBE2}
+.frame .bar .u{margin-left:12px;font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:var(--muted)}
+.frame .stage{position:relative;height:520px;overflow:hidden;background:#fff}
+.frame .stage iframe{position:absolute;top:0;left:0;width:1400px;height:900px;border:0;transform:scale(.742);transform-origin:top left}
+.frame .stage .veil{position:absolute;inset:0;cursor:pointer;background:transparent}
+
+/* ── Cards ── */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{display:block;background:#fff;border:1px solid var(--border);border-radius:12px;padding:22px 22px 20px;transition:border-color .12s,box-shadow .12s;color:inherit}
+.card:hover{border-color:var(--red);box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.card .k{font-family:'Geist Mono',ui-monospace,monospace;font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card .k .dot{width:8px;height:8px;border-radius:50%;background:var(--red)}
+.card .k.live .dot{background:var(--ok)}
+.card h3{font-size:17px;font-weight:700;letter-spacing:-.01em;margin-bottom:6px}
+.card p{font-size:13.5px;color:#4A5560;line-height:1.6}
+.card .go{margin-top:12px;font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;font-weight:600;color:var(--red)}
+
+/* ── Two-col info ── */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.cols h3{font-size:15px;font-weight:600;margin:0 0 10px}
+ul{list-style:none}
+li{font-size:14px;color:#333A42;padding-left:20px;position:relative;margin-bottom:8px}
+li::before{content:'';position:absolute;left:2px;top:8px;width:6px;height:6px;border-radius:2px;background:var(--red)}
+li.ok::before{background:var(--ok);border-radius:50%}
+pre{background:var(--code-bg);color:#E6EAF0;border-radius:10px;padding:16px 18px;overflow-x:auto;font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;line-height:1.7;margin:8px 0}
+pre .c{color:#7A8493}pre .k{color:#F2836B}pre .s{color:#8FD48F}
+code{font-family:'Geist Mono',ui-monospace,monospace;font-size:.9em;background:#EFEDEA;border:1px solid var(--border);border-radius:4px;padding:1px 6px;color:var(--ink)}
+.flow{display:flex;align-items:stretch;gap:0;margin:16px 0;flex-wrap:wrap}
+.flow .box{flex:1;min-width:150px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.flow .box.red{border-color:var(--red);border-width:1.5px}
+.flow .box .t{font-family:'Geist Mono',ui-monospace,monospace;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.flow .box .n{font-size:14px;font-weight:700}
+.flow .box small{display:block;font-size:11.5px;color:var(--muted);margin-top:4px}
+.flow .arrow{display:flex;align-items:center;justify-content:center;padding:0 12px;color:var(--red);font-size:18px;font-weight:600}
+.foot{border-top:1px solid var(--border);margin-top:48px;padding:24px 0 40px;font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:var(--muted);letter-spacing:.06em}
+@media(max-width:720px){.cols{grid-template-columns:1fr}.hero{padding:36px 28px}.hero h1{font-size:30px}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="top">
+    <div class="logo-mark"></div>
+    <div><b>Red</b><span>Assistance</span><div class="eco">DIGITAL ECOSYSTEM</div></div>
+    <div class="right">Modul Anvelope · pachet dezvoltare</div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="eyebrow">Demo &amp; documentație pentru dezvoltatori</div>
+    <h1>Modul Anvelope — service roți autonom pentru RedAssistance</h1>
+    <p>Un modul complet de service roți în stil RED ASSISTANCE: recepție, depozit pe rafturi,
+       schimb de sezon, planificare pe 3 ani și predare cu semnătură. Se montează în RED,
+       preia mașina și întoarce semaforul de evaluare + programările. Mai jos: demo live + toate documentele.</p>
+    <div class="cta">
+      <a class="btn primary" href="frontend/rpw-login-red.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Deschide demo-ul (login)
+      </a>
+      <a class="btn ghost" href="docs/HANDOFF-complet-dezvoltare.html">Handoff complet →</a>
+    </div>
+  </div>
+
+  <!-- LIVE PREVIEW -->
+  <div class="sec">
+    <div class="lab">Demo live</div>
+    <h2>Modulul, în funcțiune</h2>
+    <div class="sub">Previzualizare a modulului. Fără backend rulează standalone; clic pentru a-l deschide la dimensiune reală.</div>
+    <div class="frame">
+      <div class="bar"><i></i><i></i><i></i><span class="u">anvelope.redassistance.net/rpw-anvelope-red.html</span></div>
+      <div class="stage">
+        <iframe src="frontend/rpw-anvelope-red.html" title="Modul Anvelope" scrolling="no"></iframe>
+        <a class="veil" href="frontend/rpw-anvelope-red.html" title="Deschide modulul"></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- LINKS -->
+  <div class="sec">
+    <div class="lab">Deschide</div>
+    <h2>Demo &amp; documente</h2>
+    <div class="sub">Fișierele HTML se deschid direct în browser. Documentele se pot tipări ca PDF (Cmd/Ctrl+P).</div>
+    <div class="grid">
+      <a class="card" href="frontend/rpw-login-red.html">
+        <div class="k live"><span class="dot"></span>Demo · live</div>
+        <h3>Ecran de autentificare</h3>
+        <p>Login JWT către backend; fără backend → mod demo (orice cont intră). Poarta modulului.</p>
+        <div class="go">Deschide →</div>
+      </a>
+      <a class="card" href="frontend/rpw-anvelope-red.html">
+        <div class="k live"><span class="dot"></span>Demo · live</div>
+        <h3>Modulul Anvelope</h3>
+        <p>Ziua mea · Parteneri · Statistici · Planificare zi (Gantt pe 3 ani) · Produse. Toată operarea.</p>
+        <div class="go">Deschide →</div>
+      </a>
+      <a class="card" href="docs/HANDOFF-complet-dezvoltare.html">
+        <div class="k"><span class="dot"></span>Document</div>
+        <h3>Handoff complet</h3>
+        <p>Tot ce a fost construit + ce mai are de făcut echipa RED. Punctul de plecare pentru dezvoltatori.</p>
+        <div class="go">Citește →</div>
+      </a>
+      <a class="card" href="docs/HANDOFF-symfony-backend.html">
+        <div class="k"><span class="dot"></span>Document</div>
+        <h3>Specificație backend Symfony</h3>
+        <p>Entități Doctrine, endpoint-uri REST, shim-ul care înlocuiește Supabase, RBAC, deployment.</p>
+        <div class="go">Citește →</div>
+      </a>
+      <a class="card" href="docs/HANDOFF-integrare-anvelope.html">
+        <div class="k"><span class="dot"></span>Document</div>
+        <h3>Contract de integrare</h3>
+        <p>Mesajele <span class="mono">RA_*</span>, formele JSON, handshake-ul și exemplul de montare React.</p>
+        <div class="go">Citește →</div>
+      </a>
+      <a class="card" href="backend/README.md">
+        <div class="k"><span class="dot"></span>Cod</div>
+        <h3>Backend Symfony (sursă)</h3>
+        <p>Proiect Symfony 7 gata de <span class="mono">composer install</span>: config, entități, controllere, migrații, seed.</p>
+        <div class="go">README →</div>
+      </a>
+    </div>
+  </div>
+
+  <!-- FOR DEVS -->
+  <div class="sec">
+    <div class="lab">Pentru dezvoltatori</div>
+    <h2>Cum funcționează, pe scurt</h2>
+    <div class="flow">
+      <div class="box"><div class="t">RED</div><div class="n">Proprietar + mașină</div><small>preia în modul</small></div>
+      <div class="arrow">→</div>
+      <div class="box red"><div class="t">Modul autonom</div><div class="n">Anvelope</div><small>recepție · depozit · schimb · planificare · predare</small></div>
+      <div class="arrow">→</div>
+      <div class="box"><div class="t">RED</div><div class="n">Semafor · programări · recurență</div><small>mesaje T-21/3/1</small></div>
+    </div>
+    <div class="cols">
+      <div>
+        <h3>Stack &amp; principii</h3>
+        <ul>
+          <li>Frontend: un singur HTML autonom, stil RED, română — fără build.</li>
+          <li>Backend: Symfony 7 + API Platform + PostgreSQL + JWT.</li>
+          <li>Integrare: iframe + <code>postMessage</code> (mesaje <span class="mono">RA_*</span>).</li>
+          <li class="ok">Regula de aur: logica de business neschimbată — s-a schimbat doar clientul de date (Supabase → shim REST).</li>
+        </ul>
+        <h3>Funcții cheie (livrate)</h3>
+        <ul>
+          <li class="ok">Preluare proprietar din RED (în loc de import ASM).</li>
+          <li class="ok">Programare nouă cu telefon, în Ziua mea &amp; Planificare zi.</li>
+          <li class="ok">Planificare pe 3 ani; Gantt cu selector de dată.</li>
+          <li class="ok">Stări de ciclu (semafor) pe blocurile Gantt.</li>
+          <li class="ok">Evaluare → semafor (verde/galben/roșu) spre RED.</li>
+          <li class="ok">DOT per roată — 1 de bază + până la 5; health ia cel mai vechi DOT.</li>
+          <li class="ok">Comandă de lucru (deviz) auto din sistem — materiale + manoperă, TVA 21%, tipărire.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Pornire rapidă</h3>
+        <pre><span class="c"># Backend</span>
+cd backend &amp;&amp; composer install
+php bin/console doctrine:migrations:migrate -n
+php bin/console lexik:jwt:generate-keypair
+php bin/console app:seed-demo   <span class="c"># parola: demo</span>
+symfony serve
+
+<span class="c"># Frontend</span>
+<span class="c"># setează RA_API în frontend/*.html</span>
+<span class="c"># găzduiește frontend/ (Netlify / Symfony)</span></pre>
+        <h3>De făcut pe partea RED</h3>
+        <ul>
+          <li>Montează modulul în iframe pe o rută (ex. car-details).</li>
+          <li>La <span class="mono">RA_REQUEST_CAR</span> → răspunde cu <span class="mono">RA_OPEN_CAR</span>.</li>
+          <li>Ascultă <span class="mono">RA_EVALUATION</span> / <span class="mono">RA_PROGRAMARI</span> / <span class="mono">RA_RECURRENCE</span>.</li>
+          <li>Pune JWT-ul în <code>localStorage.rpw_jwt</code> la login.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">RED ASSISTANCE · Digital Ecosystem — Modul Anvelope · demo &amp; documentație pentru dezvoltatori · v1.0 · 2026</div>
+
+</div>
+
+</body>
+</html>

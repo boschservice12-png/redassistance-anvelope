@@ -1,0 +1,11 @@
+controllers:
+    resource:
+        path: ../src/Controller/
+        namespace: App\Controller
+    type: attribute
+
+# Login JWT — gestionat de firewall-ul json_login (vezi security.yaml).
+# Ruta trebuie să existe pentru ca firewall-ul să o intercepteze.
+api_login_check:
+    path: /api/login_check
+    methods: [POST]

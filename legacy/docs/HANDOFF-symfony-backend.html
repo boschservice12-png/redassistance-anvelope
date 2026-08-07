@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RedAssistance · Symfony Backend — Specificație tehnică</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%23E23636'/><circle cx='50' cy='50' r='18' fill='%23fff'/></svg>" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#E23636;--red-dark:#C42B2B;--red-soft:#FDEAEA;
+  --ink:#0F141A;--ink-800:#1B2129;--muted:#6B7280;--border:#E8EBEF;--paper:#FAF8F5;
+  --bad:#C81E33;--ok:#1E9D55;--code-bg:#12161C;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Geist',system-ui,sans-serif;color:var(--ink);background:#EDEBE7;
+  -webkit-font-smoothing:antialiased;line-height:1.6;padding:32px 16px}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.sheet{max-width:860px;margin:0 auto 28px;background:var(--paper);border:1px solid var(--border);
+  border-radius:14px;padding:56px 60px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+
+/* ── Cover ── */
+.cover{background:var(--ink-800);color:#fff;position:relative;overflow:hidden;border:0}
+.cover::before{content:'';position:absolute;inset:0;
+  background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.13) 1px,transparent 0);
+  background-size:22px 22px;opacity:.5}
+.cover>*{position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:44px}
+.logo-mark{width:42px;height:42px;border-radius:50%;border:3px solid #9AA1AB;position:relative;flex:none}
+.logo-mark::after{content:'';position:absolute;inset:7px;background:var(--red);border-radius:50%}
+.brand b{font-size:21px;color:#fff;font-weight:700}
+.brand span{font-size:21px;color:#9AA1AB;font-weight:500}
+.cover .eyebrow{font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;font-weight:600;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:16px}
+.cover h1{font-size:40px;line-height:1.1;letter-spacing:-.025em;font-weight:700;margin-bottom:16px;max-width:600px}
+.cover .lead{font-size:16px;color:#C6CBD2;max-width:560px;line-height:1.7}
+.cover .meta{display:flex;gap:32px;margin-top:44px;flex-wrap:wrap}
+.cover .meta div{font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;color:#9AA1AB;
+  letter-spacing:.06em}
+.cover .meta b{display:block;color:#fff;font-size:13px;margin-top:3px;font-weight:600}
+
+/* ── Typography ── */
+.eyebrow{font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-bottom:12px}
+h2{font-size:26px;letter-spacing:-.02em;font-weight:700;margin-bottom:8px}
+h2 .num{color:var(--red);font-family:'Geist Mono',ui-monospace,monospace;font-size:18px;margin-right:12px}
+h3{font-size:16px;font-weight:600;margin:26px 0 10px;letter-spacing:-.01em}
+p{font-size:15px;color:#333A42;margin-bottom:12px}
+p b,li b{color:var(--ink);font-weight:600}
+.sub{color:var(--muted);font-size:14.5px;margin-bottom:24px}
+ul{margin:0 0 14px 0;padding-left:0;list-style:none}
+li{font-size:14.5px;color:#333A42;padding-left:22px;position:relative;margin-bottom:8px}
+li::before{content:'';position:absolute;left:2px;top:9px;width:7px;height:7px;border-radius:2px;background:var(--red)}
+hr{border:0;border-top:1px solid var(--border);margin:20px 0}
+
+/* ── Code blocks ── */
+pre{background:var(--code-bg);color:#E6EAF0;border-radius:10px;padding:20px 22px;overflow-x:auto;
+  font-family:'Geist Mono',ui-monospace,monospace;font-size:12.5px;line-height:1.75;margin:14px 0}
+pre .c{color:#7A8493}   /* comment */
+pre .k{color:#F2836B}   /* keyword */
+pre .s{color:#8FD48F}   /* string  */
+pre .a{color:#E6C07B}   /* attr    */
+code{font-family:'Geist Mono',ui-monospace,monospace;font-size:.9em;background:#EFEDEA;
+  border:1px solid var(--border);border-radius:4px;padding:1px 6px;color:var(--ink)}
+
+/* ── Tables ── */
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th{text-align:left;font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:0 12px 8px;border-bottom:1px solid var(--border)}
+td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top;color:#333A42}
+td .mono{font-size:12.5px;color:var(--ink)}
+tr:last-child td{border-bottom:0}
+
+/* ── Callouts ── */
+.note{border:1px solid var(--border);border-left:3px solid var(--red);background:#fff;
+  border-radius:8px;padding:16px 18px;margin:16px 0}
+.note .lab{font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-bottom:6px}
+.note p{margin:0;font-size:14px}
+.method{display:inline-block;font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;
+  font-weight:600;padding:2px 8px;border-radius:4px;margin-right:8px;letter-spacing:.04em}
+.get{background:#E1F0FB;color:#1667A6}.post{background:var(--ok);color:#fff}
+.put{background:#FAEFD8;color:#A6701F}.del{background:var(--red-soft);color:var(--bad)}
+.ep{font-family:'Geist Mono',ui-monospace,monospace;font-size:13px;color:var(--ink);
+  display:flex;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.ep:last-child{border-bottom:0}
+.ep .path{flex:1}
+.ep .desc{color:var(--muted);font-size:12px;font-family:'Geist',sans-serif}
+
+@media print{
+  body{background:#fff;padding:0}
+  .sheet{box-shadow:none;border:0;border-radius:0;margin:0;max-width:none;
+    padding:24mm 20mm;page-break-after:always}
+  .cover{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  pre,.method,.note,.cover{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ COVER ══════════ -->
+<div class="sheet cover">
+  <div class="brand"><div class="logo-mark"></div><div><b>Red</b><span>Assistance</span></div></div>
+  <div class="eyebrow">Specificație tehnică · Backend</div>
+  <h1>Backend Symfony pentru Modulul Anvelope</h1>
+  <p class="lead">Contract de implementare pentru echipa de backend. Frontend-ul RED rămâne
+     neschimbat — un adaptor subțire înlocuiește Supabase cu un API REST Symfony. Documentăm
+     modelul de date, endpoint-urile, autentificarea și regulile RBAC invariante.</p>
+  <div class="meta">
+    <div>Versiune<b>v1.0 · 2026</b></div>
+    <div>Stack<b>Symfony 7 · API Platform · PostgreSQL</b></div>
+    <div>Frontend<b>rpw-anvelope-red.html (neschimbat)</b></div>
+    <div>Auth<b>JWT (LexikJWTAuthenticationBundle)</b></div>
+  </div>
+</div>
+
+<!-- ══════════ 1 · ARHITECTURĂ ══════════ -->
+<div class="sheet">
+  <div class="eyebrow">Prezentare</div>
+  <h2><span class="num">01</span>Arhitectură &amp; principiu</h2>
+  <p class="sub">Trei tabele, un contract REST, zero rescrieri în frontend.</p>
+
+  <p>Frontend-ul actual vorbește doar cu <b>trei „tabele" Supabase</b> prin patru apeluri:
+     <code>gum_sets</code> (upsert / select), <code>gum_meta</code> (upsert / select cu
+     <code>eq('id','meta')</code>) și <code>gum_log</code> (insert-only). Backend-ul Symfony
+     expune exact aceleași trei resurse ca REST, iar un <b>shim <code>SB</code></b> de ~30 de
+     linii traduce apelurile — logica de business din <code>rpw-anvelope-red.html</code> nu se
+     atinge.</p>
+
+  <pre><span class="c">// Fluxul de date — recepție și depozit văd aceeași bază</span>
+Browser (RED UI)  ──►  SB-shim  ──►  Symfony REST  ──►  PostgreSQL
+     ▲                                    │
+     └──────────  sync la 30s  ◄──────────┘  (JWT în header)</pre>
+
+  <div class="note">
+    <div class="lab">Regula de aur</div>
+    <p>JS-ul frontend rămâne neschimbat. Backend-ul replică forma răspunsurilor Supabase
+       (<code>{ data, error }</code>), astfel încât <code>DIRTY</code>, <code>METADIRTY</code>
+       și bucla de sync funcționează identic.</p>
+  </div>
+
+  <h3>Componente Symfony</h3>
+  <ul>
+    <li><b>API Platform 3</b> — resurse REST + documentație OpenAPI automată.</li>
+    <li><b>Doctrine ORM</b> — entități mapate pe PostgreSQL (JSONB pentru payload-uri).</li>
+    <li><b>LexikJWTAuthenticationBundle</b> — autentificare stateless pe token.</li>
+    <li><b>Symfony Security + Voters</b> — RBAC per tenant, invariantele OVERRIDE / DELIVER / STORE.</li>
+    <li><b>Messenger</b> (opțional) — WhatsApp deep-link / notificări T-21 / T-48 în background.</li>
+  </ul>
+</div>
+
+<!-- ══════════ 2 · MODEL DE DATE ══════════ -->
+<div class="sheet">
+  <div class="eyebrow">Doctrine</div>
+  <h2><span class="num">02</span>Modelul de date</h2>
+  <p class="sub">Trei entități — două de stare (upsert), una imutabilă (append-only).</p>
+
+  <h3>Entitatea <code>TireSet</code> → tabela <code>gum_sets</code></h3>
+  <p>Un set sezonier de 4 anvelope legat de o mașină. Payload-ul complet trăiește în JSONB
+     ca acum, dar coloanele-cheie sunt promovate pentru interogare.</p>
+  <table>
+    <tr><th>Coloană</th><th>Tip</th><th>Note</th></tr>
+    <tr><td class="mono">id</td><td>string (PK)</td><td>= <code>setId</code> din frontend</td></tr>
+    <tr><td class="mono">tenant_id</td><td>uuid FK</td><td>izolare per service</td></tr>
+    <tr><td class="mono">plate</td><td>string</td><td>promovat din <code>data</code>, indexat</td></tr>
+    <tr><td class="mono">status</td><td>string</td><td>STORED · RESERVED · PICKED · DELIVERED</td></tr>
+    <tr><td class="mono">data</td><td>jsonb</td><td>obiectul <code>set</code> complet</td></tr>
+    <tr><td class="mono">updated_at</td><td>timestamptz</td><td>pentru sync incremental</td></tr>
+  </table>
+
+  <h3>Entitatea <code>ServiceMeta</code> → tabela <code>gum_meta</code></h3>
+  <p>Un singur rând per tenant (<code>id = 'meta'</code>) cu configurația: <code>VEHICLES</code>,
+     <code>PARAMS</code>, <code>PROG</code>, <code>SIDC</code>.</p>
+  <table>
+    <tr><th>Coloană</th><th>Tip</th><th>Note</th></tr>
+    <tr><td class="mono">id</td><td>string (PK)</td><td>constant <code>'meta'</code> per tenant</td></tr>
+    <tr><td class="mono">tenant_id</td><td>uuid FK</td><td></td></tr>
+    <tr><td class="mono">data</td><td>jsonb</td><td>{ VEHICLES, PARAMS, PROG, SIDC }</td></tr>
+    <tr><td class="mono">updated_at</td><td>timestamptz</td><td></td></tr>
+  </table>
+
+  <h3>Entitatea <code>StorageTransaction</code> → tabela <code>gum_log</code></h3>
+  <div class="note">
+    <div class="lab">INSERT-only · imutabil</div>
+    <p>Jurnalul de audit. <b>Fără UPDATE, fără DELETE.</b> Fiecare acțiune (STORE, OVERRIDE,
+       DELIVER, RBAC_CHANGE) scrie un rând nou cu snapshot de rol. Aceasta este dovada auditabilă.</p>
+  </div>
+  <table>
+    <tr><th>Coloană</th><th>Tip</th><th>Note</th></tr>
+    <tr><td class="mono">id</td><td>bigserial (PK)</td><td></td></tr>
+    <tr><td class="mono">set_id</td><td>string FK</td><td>→ gum_sets.id</td></tr>
+    <tr><td class="mono">ev</td><td>string</td><td>tipul evenimentului</td></tr>
+    <tr><td class="mono">by_user</td><td>string</td><td>utilizator</td></tr>
+    <tr><td class="mono">role</td><td>string</td><td>snapshot de rol la momentul acțiunii</td></tr>
+    <tr><td class="mono">detail</td><td>text</td><td>motiv (obligatoriu la OVERRIDE)</td></tr>
+    <tr><td class="mono">flag</td><td>string · null</td><td>marcaj de excepție</td></tr>
+    <tr><td class="mono">created_at</td><td>timestamptz</td><td>server-side, imutabil</td></tr>
+  </table>
+</div>
+
+<!-- ══════════ 3 · API ══════════ -->
+<div class="sheet">
+  <div class="eyebrow">Contract REST</div>
+  <h2><span class="num">03</span>Endpoint-uri</h2>
+  <p class="sub">Bază: <code>/api</code> · toate cer header <code>Authorization: Bearer &lt;JWT&gt;</code>.</p>
+
+  <div style="margin:18px 0">
+    <div class="ep"><span class="method post">POST</span><span class="path">/api/login_check</span><span class="desc">→ { token }</span></div>
+    <div class="ep"><span class="method get">GET</span><span class="path">/api/sets</span><span class="desc">lista seturilor tenantului</span></div>
+    <div class="ep"><span class="method put">PUT</span><span class="path">/api/sets/{id}</span><span class="desc">upsert set (creează sau actualizează)</span></div>
+    <div class="ep"><span class="method get">GET</span><span class="path">/api/meta</span><span class="desc">configurația tenantului</span></div>
+    <div class="ep"><span class="method put">PUT</span><span class="path">/api/meta</span><span class="desc">upsert VEHICLES/PARAMS/PROG/SIDC</span></div>
+    <div class="ep"><span class="method post">POST</span><span class="path">/api/log</span><span class="desc">append StorageTransaction (insert-only)</span></div>
+    <div class="ep"><span class="method get">GET</span><span class="path">/api/log?set_id={id}</span><span class="desc">istoricul unui set</span></div>
+  </div>
+
+  <h3>Shim-ul <code>SB</code> — se lipește în frontend, restul JS neschimbat</h3>
+  <pre><span class="c">// Înlocuiește createClient(...) cu acest obiect. Aceleași 4 metode folosite azi.</span>
+<span class="k">const</span> API = <span class="s">'https://api.redassistance.net/api'</span>;
+<span class="k">const</span> tok = () =&gt; localStorage.getItem(<span class="s">'rpw_jwt'</span>);
+<span class="k">const</span> hdr = () =&gt; ({<span class="a">'Content-Type'</span>:<span class="s">'application/json'</span>,
+                     <span class="a">'Authorization'</span>:<span class="s">'Bearer '</span>+tok()});
+
+<span class="k">const</span> SB = {
+  from(table){
+    <span class="k">return</span> {
+      <span class="c">// gum_sets.select / gum_meta.select</span>
+      select(){ <span class="k">const</span> q = {
+        eq(){ <span class="k">return</span> q; },
+        single: <span class="k">async</span> () =&gt; ({ data: <span class="k">await</span> j(<span class="s">'/meta'</span>) }),
+        then: (r)=&gt; j(<span class="s">'/'</span>+t(table)).then(d=&gt;r({data:d})) };
+        <span class="k">return</span> q; },
+      <span class="c">// gum_sets.upsert / gum_meta.upsert</span>
+      upsert: <span class="k">async</span> (row)=&gt; { <span class="k">const</span> url = table===<span class="s">'gum_meta'</span>
+          ? <span class="s">'/meta'</span> : <span class="s">'/sets/'</span>+row.id;
+        <span class="k">return</span> put(url, row); },
+      <span class="c">// gum_log.insert (append-only)</span>
+      insert: <span class="k">async</span> (row)=&gt; post(<span class="s">'/log'</span>, row)
+    };
+  }
+};
+<span class="k">function</span> t(x){ <span class="k">return</span> x===<span class="s">'gum_sets'</span>?<span class="s">'sets'</span>:x===<span class="s">'gum_meta'</span>?<span class="s">'meta'</span>:<span class="s">'log'</span>; }
+<span class="k">const</span> j    = (p)=&gt; fetch(API+p,{headers:hdr()}).then(r=&gt;r.json());
+<span class="k">const</span> put  = (p,b)=&gt; fetch(API+p,{method:<span class="s">'PUT'</span>,headers:hdr(),body:JSON.stringify(b)});
+<span class="k">const</span> post = (p,b)=&gt; fetch(API+p,{method:<span class="s">'POST'</span>,headers:hdr(),body:JSON.stringify(b)});</pre>
+
+  <div class="note">
+    <div class="lab">De ce funcționează</div>
+    <p>Frontend-ul apelează <code>SB.from('gum_sets').upsert(...)</code>,
+       <code>.select('id,data')</code> și <code>.from('gum_log').insert(...)</code>. Shim-ul
+       expune exact aceste metode și întoarce forma <code>{ data }</code> — bucla de sync la 30s,
+       <code>DIRTY</code> și <code>METADIRTY</code> rămân intacte.</p>
+  </div>
+</div>
+
+<!-- ══════════ 4 · AUTH & RBAC ══════════ -->
+<div class="sheet">
+  <div class="eyebrow">Securitate</div>
+  <h2><span class="num">04</span>Autentificare &amp; RBAC</h2>
+  <p class="sub">Ecranul <code>rpw-login-red.html</code> devine poarta reală prin JWT.</p>
+
+  <h3>Flux de login</h3>
+  <ul>
+    <li>Formularul RED postează la <code>POST /api/login_check</code> cu <code>{ username, password }</code>.</li>
+    <li>Symfony întoarce <code>{ token }</code> → se salvează în <code>localStorage.rpw_jwt</code>.</li>
+    <li>Redirect la <code>rpw-anvelope-red.html</code>; toate apelurile poartă token-ul.</li>
+    <li>La 401, un gardian în frontend redirecționează înapoi la login.</li>
+  </ul>
+
+  <h3>Roluri &amp; invariante (Security Voters)</h3>
+  <p>Rolurile din demo (<code>ROLE</code>) devin roluri Symfony reale. Invariantele <b>nu pot fi
+     dezactivate</b> — se impun server-side, nu doar în UI:</p>
+  <table>
+    <tr><th>Invariant</th><th>Regulă impusă în backend</th></tr>
+    <tr><td class="mono">OVERRIDE</td><td>refuză 422 dacă <code>detail</code> (motivul) e gol; scrie flag în log</td></tr>
+    <tr><td class="mono">DELIVER</td><td>tranziția → DELIVERED cere semnătură atașată</td></tr>
+    <tr><td class="mono">STORE</td><td>tranziția → STORED cere dublu scan (raft + set)</td></tr>
+    <tr><td class="mono">rol snapshot</td><td>fiecare StorageTransaction salvează rolul curent, imutabil</td></tr>
+  </table>
+
+  <div class="note">
+    <div class="lab">Izolare per tenant</div>
+    <p>Fiecare cerere e filtrată după <code>tenant_id</code> din JWT. Un service nu vede niciodată
+       seturile altuia — echivalentul RLS din Supabase, mutat în Doctrine filters.</p>
+  </div>
+</div>
+
+<!-- ══════════ 5 · DEPLOYMENT ══════════ -->
+<div class="sheet">
+  <div class="eyebrow">Livrare</div>
+  <h2><span class="num">05</span>Deployment &amp; pași</h2>
+  <p class="sub">De la repo gol la sistem online.</p>
+
+  <h3>Backend</h3>
+  <ul>
+    <li><code>symfony new redassist-api --webapp</code> → adaugă API Platform, Doctrine, Lexik JWT.</li>
+    <li>Definește cele 3 entități (secțiunea 02), rulează <code>doctrine:migrations:migrate</code>.</li>
+    <li>Configurează CORS pentru domeniul frontend (nelmio/cors-bundle).</li>
+    <li>Generează cheile JWT: <code>lexik:jwt:generate-keypair</code>.</li>
+    <li>Deploy: container Docker pe VPS, sau Platform.sh / Scaleway. PostgreSQL gestionat.</li>
+  </ul>
+
+  <h3>Frontend</h3>
+  <ul>
+    <li>Înlocuiește blocul <code>createClient(...)</code> cu shim-ul <code>SB</code> (secțiunea 03).</li>
+    <li>Pointează <code>API</code> la domeniul backend.</li>
+    <li>Găzduiește fișierele HTML pe static hosting (Netlify / Cloudflare Pages) sau servite de Symfony.</li>
+    <li>Testează: login → set nou → sync → verifică rândul în PostgreSQL.</li>
+  </ul>
+
+  <hr>
+  <p style="color:var(--muted);font-size:13px;font-family:'Geist Mono',ui-monospace,monospace;
+     letter-spacing:.04em">RED ASSISTANCE · Digital Ecosystem — specificație backend, v1.0 · 2026</p>
+</div>
+
+</body>
+</html>
