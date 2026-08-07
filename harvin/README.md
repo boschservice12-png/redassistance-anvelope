@@ -31,7 +31,7 @@ A teljes, őszinte állapot: `docs/PRODUCTION_GO_NO_GO.md` —
 
 ```bash
 npm install
-node --test --experimental-strip-types tests/harvin-*.test.ts   # 168 teszt, adatbázis nélkül
+node --test --experimental-strip-types tests/harvin-*.test.ts   # 198 teszt, adatbázis nélkül
 npx tsc --noEmit                                                 # típusellenőrzés
 ```
 

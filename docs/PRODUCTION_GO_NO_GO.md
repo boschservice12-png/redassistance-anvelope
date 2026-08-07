@@ -76,8 +76,8 @@ parancsot nem hajt végre.
 | Elhagyási ág jogi zsákutcája | **VALÓDI** | E5 |
 | Tenant-izoláció (meglévő backend) | **RÉSZBEN VALÓDI** | E3 — repository szinten |
 | Auditnapló szerveroldali aktorral | **RÉSZBEN VALÓDI** | E3 — DB-védelem nélkül |
-| Fotóbizonyíték | **SZIMULÁLT** | `AUD-P0-004` |
-| QR-szkennelés | **SZIMULÁLT** | `AUD-P0-004` |
+| Fotóbizonyíték (mag + felület) | **VALÓDI** | E5 — 30 teszt; eszközön nem próbálva |
+| QR-szkennelés (natív dekóder) | **VALÓDI** | E5 — 30 teszt; eszközön nem próbálva |
 | Offline többeszközös adatbázis | **SZIMULÁLT** | `AUD-P1-003` — localStorage |
 | Kimenő sor / szinkron-igazság (mag) | **VALÓDI** | E5 — 30 teszt |
 | Fail-closed belépés, munkamenet, PIN (mag) | **VALÓDI** | E5 — `harvin-security.test.ts` |
@@ -96,7 +96,7 @@ parancsot nem hajt végre.
 
 ## 4. Nyitott hibák
 
-**P0 — 1 teljesen nyitott, 4 részben zárva, 1 tulajdonosi döntés:**
+**P0 — mind az 5 technikai tétel zárva a magban, 1 tulajdonosi döntés:**
 
 | Hiba | Mag | Élesben |
 |---|---|---|
@@ -104,7 +104,7 @@ parancsot nem hajt végre.
 | `AUD-P0-002` nincs szerveroldali RBAC | **zárva** (E5) | nyitva — RLS-bekötés hátravan |
 | `AUD-P0-003` néma szinkron-adatvesztés | **zárva** (E5) | **javítva a tárolóban**, telepítve nincs |
 | `AUD-P0-005` `postMessage '*'` | **zárva** (E5) | **javítva a tárolóban**, telepítve nincs |
-| `AUD-P0-004` szimulált fotó/QR | **nyitva** | nyitva — eszközt igényel (BLK-006) |
+| `AUD-P0-004` szimulált fotó/QR | **zárva** (E5) | **javítva a tárolóban**, eszközön nem próbálva |
 | `AUD-P0-006` titkok a csomagban | `.env.example` kész | **rotáció tulajdonosi döntés** |
 
 A „mag zárva" azt jelenti, hogy a helyes implementáció megvan és
@@ -132,7 +132,8 @@ nem azt, ami az ügyfélnél fut.
 | `harvin-outbox.test.ts` | 30 | **30** | 0 |
 | `harvin-security.test.ts` | 50 | **50** | 0 |
 | `harvin-postmessage.test.ts` | 21 | **21** | 0 |
-| **Új összesen** | **168** | **168** | **0** |
+| `harvin-evidence.test.ts` | 30 | **30** | 0 |
+| **Új összesen** | **198** | **198** | **0** |
 | Meglévő, adatbázisfüggő készletek | 8 készlet | — | **nem futott** — `DATABASE_URL` hiányzik (BLK-007) |
 
 A 8 nem futó készlet hibája **korábbi keletű**, nem ehhez a munkához
@@ -142,7 +143,7 @@ kötődik: mind ugyanazzal a `DATABASE_URL nincs beállítva a tesztekhez.`
 **Futtatás:**
 ```bash
 npm install
-node --test --experimental-strip-types tests/harvin-*.test.ts   # 168 teszt, DB nélkül fut
+node --test --experimental-strip-types tests/harvin-*.test.ts   # 198 teszt, DB nélkül fut
 npm test                                                         # teljes készlet (DB szükséges)
 npx tsc --noEmit                                                 # típusellenőrzés
 ```

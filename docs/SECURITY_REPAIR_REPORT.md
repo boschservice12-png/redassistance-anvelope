@@ -8,7 +8,7 @@ Szerkezet minden tételnél: **megállapítás → javítás → teszt → bizon
 | `AUD-P0-001` belépés hiba esetén nyit | mag: **javítva** (E5) · felület: **javítva** · telepítve: **nem** |
 | `AUD-P0-002` nincs szerveroldali RBAC | mag: **javítva** (E5) · bekötés (RLS/Edge Function): **hátravan** |
 | `AUD-P0-005` `postMessage '*'` | mag: **javítva** (E5, 21 teszt) · felület: **javítva** · telepítve: **nem** |
-| `AUD-P0-004` szimulált fotó/QR | nyitva — valódi eszközt igényel (BLK-006) |
+| `AUD-P0-004` szimulált fotó/QR | mag: **javítva** (E5, 30 teszt) · felület: **javítva** · eszközön nem próbálva |
 | `AUD-P0-006` titkok a csomagban | `.env.example` kész, **rotáció a tulajdonosé** |
 
 A `tests/harvin-security.test.ts` **50 tesztje** fedi együtt az
@@ -415,12 +415,49 @@ window.addEventListener('message', (ev)=>{
 
 ## AUD-P0-004 — Szimulált fotó és QR
 
-**Állapot: nyitva.** Ez az egyetlen P0, amely helyben nem javítható:
-valódi kamera és QR-dekóder kell hozzá (`BLK-006`).
+### 1. Megállapítás
 
-Ami eddig elkészült körülötte: az állapotgép már **megköveteli** a
-bizonyíték minimális igazságszintjét (`OBSERVED`), tehát a kézzel beírt
-érték (`REPORTED`) nem elégíti ki a tárolási és átadási feltételt. A
-boolean „szkennelés" ezen a kapun nem jutna át. A hiányzó rész maga a
-valódi rögzítés: `getUserMedia`, dekóder, MIME- és méretellenőrzés,
-hash és titkosított bizonyítéktár.
+**Fájl:** `frontend/rpw-anvelope-red.html` · **E3**
+
+```js
+function rsnap(f){ RF[f]=!RF[f]; … 'Poză OK' }     // a fotó egy kapcsoló
+function scanSet(){ RS.set=true; … }               // ez volt a „szkennelés"
+```
+
+A legárulkodóbb részlet: a `scanSet` a **saját** `curSet.sid` értékét írta
+ki „beolvasottként". Így sosem térhetett el a várttól, tehát eltérést sem
+tudott jelezni — a kontroll nemcsak gyenge volt, hanem szerkezetileg
+képtelen a feladatára.
+
+### 2. Javítás
+
+**Új modulok:** `harvin/v1/evidence/qr.ts`, `harvin/v1/evidence/photo.ts`
+
+**QR-formátum bérlőkötéssel:** `RA1:SET:<tenant>:<ref>:<nonce>`. A bérlő a
+kódba van sütve, így egy másik szerviz matricája itt nem lehet érvényes —
+és ez nem múlik azon, hogy a hívó emlékszik-e az ellenőrzésre. A nonce
+teszi megkülönböztethetővé az egyes leolvasásokat.
+
+A páros szkennelés elutasítja: `WRONG_KIND` (felcserélt kódok),
+`CROSS_TENANT`, `SET_MISMATCH`, `SLOT_NOT_ALLOWED`, `SLOT_OCCUPIED`,
+`REPLAY`, `STALE_SCAN`, `WINDOW_EXPIRED`, `FUTURE_TIMESTAMP`.
+
+**Fotó:** a bájtok és a lenyomat a bizonyíték. Megkötés formátumra, méretre
+és felbontásra; az álló tájolás ugyanazzal a küszöbbel érvényes, mert a
+műhelyben telefonnal fotóznak. Ugyanaz a kép kétszer nem két bizonyíték.
+
+**Dekóder:** natív `BarcodeDetector`, külső könyvtár nélkül — friss offline
+indításnál is működik. Ahol hiányzik, képfájlból olvas; kézi beírás
+továbbra sem szkennelés.
+
+### 3. Teszt és bizonyíték
+
+`tests/harvin-evidence.test.ts` — **30 teszt, mind zöld**.
+
+### 4. Korlát
+
+A felületi rész **eszközön nincs kipróbálva**: ebben a környezetben nincs
+kamera. A `BarcodeDetector` Chrome/Edge/Android alatt elérhető, iOS Safari
+alatt jelenleg **nem** — ott a képfájlos ág hibaüzenettel elutasít, nem
+enged tovább hamis bizonyítékkal. Ezt valós műhelyi telefonon kell
+végigpróbálni (`BLK-006`).
