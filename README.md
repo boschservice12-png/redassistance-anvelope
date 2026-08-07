@@ -54,6 +54,8 @@ tests/               a mag tesztjei — adatbázis nélkül futnak
 | `v1/security/session.ts` | belépés hibára nyit — mostantól zár |
 | `v1/security/policy-engine.ts` | kliensoldali szerepkör; alapértelmezés a tiltás |
 | `v1/channel/postmessage.ts` | `postMessage '*'` és ellenőrizetlen origin |
+| `v1/evidence/qr.ts` | boolean-szkennelés; bérlőkötött kód, replay, elévülés |
+| `v1/evidence/photo.ts` | boolean-fotó; MIME, méret, felbontás, lenyomat |
 
 A mag **egyetlen külső függőséget sem használ**, és nem igényel adatbázist.
 
