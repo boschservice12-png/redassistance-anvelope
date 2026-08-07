@@ -1,0 +1,17 @@
+{
+    "name": "redassistance-anvelope",
+    "private": true,
+    "type": "module",
+    "description": "GumiWorkflow / Anvelope — önálló gumiszerviz-alkalmazás (Harvin döntési mag + Supabase)",
+    "engines": {
+        "node": ">=20"
+    },
+    "scripts": {
+        "test": "node --test --experimental-strip-types tests/*.test.ts",
+        "typecheck": "tsc --noEmit"
+    },
+    "devDependencies": {
+        "@types/node": "^22.10.0",
+        "typescript": "^5.7.0"
+    }
+}

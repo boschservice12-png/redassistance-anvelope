@@ -1,0 +1,44 @@
+# HARVIN GumiWorkflow — az eredeti csomag ujjlenyomatai
+# ZIP SHA-256: 153009ee927eca122bd264d817fef5ebbb69f8522ea7fc742919c2ae950e4439
+# Rögzítve: 2026-08-07 · az eredeti fájlok NEM módosultak
+
+44853ebb0c9d5a911966ffcdee7fa82cee256a0b688a12b7161be11a412991a2  ./DEMO-anvelope-standalone.html
+705757b32505094e24fbcec3947ddb63b6c1d41f60a554daeb7363af624841bf  ./README.md
+6f20fa4fe7f710040ca28d37aa9263af3be7317534abe88ac1564adadc73882f  ./backend/README.md
+cdcd4c5a2b9fdc898fa4f4e6dc42cc963147e4db0c058ab48d6911d67f405a9a  ./backend/bin/console
+4a9b41aaf72c956c59a7eed5a7a3d819eb2812863e81a7a96fb5c16fbadc40b9  ./backend/composer.json
+843c4ad278a8037d968e51d99c9dbec293ff4c281afafe176316ee71298d7b34  ./backend/config/bundles.php
+17736b84202b6a0eef4c50342f912e085f333d32b16939f64ca09a483d2ddd78  ./backend/config/packages/doctrine.yaml
+a18defa46fae574e428e24901f529400f5a01dfb1faec2567f99c4aa36de5c88  ./backend/config/packages/framework.yaml
+52a0ad97096a17e5058acaee872c72b07a14cf515ff2c00bcd67ad36d0e7b322  ./backend/config/packages/lexik_jwt_authentication.yaml
+5ae3b7d198e25c2c9ab98d157beaddf3709f07b64394e02ee5183083ed84dca8  ./backend/config/packages/nelmio_cors.yaml
+5d06aa9d2413bad2b9bfc6d557e5dda28cbb0b5047bba9b3b45933905e35003d  ./backend/config/packages/security.yaml
+c3c17fb7e212779b51f99b051c09ae24da541727e015f7baae703eb173bb78d6  ./backend/config/routes.yaml
+2cc16b1e78fc7bf10068b4f83a963d7ef400f14fbbc9fcb73fad79ce21db2f04  ./backend/config/services.yaml
+503cafe2b0893837627d0ba9a494e2a817e131d5998c8626e243be8dc0478baa  ./backend/migrations/Version20260101000000.php
+333c694538e3393ce453ddadaffa85ae1aaebc666bb5f43def1f0f52cafbff41  ./backend/public/index.php
+4c588df4ea8c82ea5442239827330d6202a0d83f49b38ef963e36585cfe829cb  ./backend/src/Command/SeedDemoCommand.php
+8ab7f68add9df3a0ee968994d68d69f69f53a07892b817290ea52dbbc511eade  ./backend/src/Controller/LogController.php
+173449a1cd3ad148103e70e5d66b6a78d61bc4f082684082a9c1e573a62601a5  ./backend/src/Controller/MetaController.php
+b29b280f1b5d68e4a47f3609c90ef456e79323de24ff5db05bdb4c3fee142cc9  ./backend/src/Controller/SetsController.php
+87c696ddcabc3d366569106d88a46fe302d6ea31cf8c76f6c316c33f10a5f411  ./backend/src/Entity/ServiceMeta.php
+96a959e4c7f2bd5f319e0a30287ad6a75ba855b25bba5c0d5244c9d55cc6e422  ./backend/src/Entity/StorageTransaction.php
+fa8b3234f9c8d8fa77aa64f95db6ec9f02ef25311d95200d44f209c79ae4677d  ./backend/src/Entity/Tenant.php
+8bf48f1a29b65df3a904e0b27c71871e2f0fb60e7aeef2c575096d41a918b376  ./backend/src/Entity/TireSet.php
+476220330ba2eff1ec8d6ded96fb0fb8a971521d02aea6b458e7ec7daa7e9900  ./backend/src/Entity/User.php
+9db0c6dac6d373508e854a7e01ac57312775abda94ec73ec1631a9d78644ea31  ./backend/src/EventListener/JwtCreatedListener.php
+44397b5fb4f91efc093b92477c240712ad387081f8b25f10a33387c160ce1f83  ./backend/src/Kernel.php
+8d7ea5dc1a9b0c08e567593e16d6bee388f83972cd8235da785cad5daf60f9c6  ./backend/src/Repository/ServiceMetaRepository.php
+93c1738c47a49dfbb05e112fbaa9de8b75df150802065a0824e0145ffd669b55  ./backend/src/Repository/StorageTransactionRepository.php
+6ed378fc6e7890bda6955d30d790e42ce5f26b2d8d2bd38d268c9c6130812aa7  ./backend/src/Repository/TenantRepository.php
+bc10d65a05d2a6dbf580d13c1e6fbd80a124d245aacf844be9034598a4ee4524  ./backend/src/Repository/TireSetRepository.php
+9b6c994c5461fa2e0bb4aef0b7824dbff91a7759aed85bc32e4c5868fc85a58c  ./backend/src/Repository/UserRepository.php
+aa2b31d54c03ddd0250fbf17fdddeea905126fd744db0d4f0b0b595e6eceee92  ./backend/src/Security/InvariantVoter.php
+2ca4eb8bf1dd4be291a061164ea9348cad80a771d2709c16f81172ea962cf819  ./docs/HANDOFF-complet-dezvoltare.html
+110d92ac9a79c05d717f501ce7e45784335a8c63fc72810487d1c702bec3fdd1  ./docs/HANDOFF-integrare-anvelope.html
+c6ac490d23d76d2045b62e98f600675661de0d02f0b9b9c824e85529b83a0dbc  ./docs/HANDOFF-symfony-backend.html
+69ee0a53e750604c9257ae633bb61856f139513066889cfb247f629ad5cf318f  ./frontend/rpw-anvelope-red.html
+85a3f6ef3e98e52f2db158fdcafc7b9217e48475b4bc517ae4ecf132e761ace9  ./frontend/rpw-login-red.html
+e05bb9139ab3b38cf89a8c61ae8afad980c22f47e1c80d13582ef41fc6cb0437  ./index.html
+
+# backend/.env szándékosan kihagyva (titkot tartalmaz)
