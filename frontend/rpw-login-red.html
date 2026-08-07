@@ -172,8 +172,14 @@ const form=document.getElementById('loginForm'),
       user=document.getElementById('user'),
       pass=document.getElementById('pass'),
       err=document.getElementById('err'),
-      APP='rpw-anvelope-red.html',
-      RA_API='https://api.redassistance.net/api';  // ← domeniul backend-ului (obligatoriu)
+      APP='rpw-anvelope-red.html';
+
+/* Supabase Auth. A publikus kulcs SZÁNDÉKOSAN a forrásban van: erre való.
+   A védelmet nem ez adja, hanem az RLS — a kulcs csak azt mondja meg,
+   MELYIK projekthez beszélünk, nem azt, hogy KI vagyunk.
+   Lásd docs/HARVIN_LIVE_SUPABASE_AUDIT.md */
+const SB_URL  = 'https://xutdieglcjpnqajqhtmy.supabase.co';
+const SB_ANON = 'sb_publishable_DiqocF5n3L6x4EJrzkM47w_o8VGMtw4';
 
 // Prefill remembered account
 try{const r=localStorage.getItem('rpw_login_user'); if(r){user.value=r;}}catch(e){}
@@ -208,51 +214,67 @@ form.addEventListener('submit',async function(e){
   err.classList.remove('show'); user.classList.remove('bad'); pass.classList.remove('bad');
   const b=form.querySelector('.btn'); b.style.opacity='.7'; b.lastChild.textContent=' Se deschide…';
 
-  /* AUD-P0-001 — a belépés hibára ZÁR, nem nyit.
-     Korábban csak a 401 és a 400 vezetett elutasításhoz; minden más — 5xx,
-     DNS-hiba, tűzfal, időtúllépés — a demo ágra esett, ahol bármely nem üres
-     jelszó belépett. Aki a backendet elérhetetlenné tette, tetszőleges
-     azonosítóval bejutott.
+  /* AUD-P0-001 + AUD-LIVE-P0-001 — a belépés hibára ZÁR, nem nyit.
+     Korábban csak a 401 és a 400 utasított el; minden más — 5xx, DNS-hiba,
+     tűzfal, időtúllépés — a demo ágra esett, ahol bármely nem üres jelszó
+     belépett.
 
-     Mostantól EGYETLEN ág enged be: a 2xx, amelyben érvényes token érkezett.
-     A hiba nem enyhítő körülmény, hanem tiltó ok. */
-  if(!(RA_API && /^https?:/.test(RA_API))){
-    return fail('Configurație lipsă: serverul de autentificare nu este definit. Contactează administratorul.');
-  }
-
+     Az osztályozás megegyezik a harvin/v1/supabase/auth.ts tesztelt
+     logikájával (40 teszt). EGYETLEN ág enged be. */
   let res;
   try{
-    res=await fetch(RA_API+'/login_check',{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({username:u,password:p})
+    res = await fetch(SB_URL+'/auth/v1/token?grant_type=password',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','apikey':SB_ANON},
+      body:JSON.stringify({email:u,password:p})
     });
   }catch(e){
-    /* Hálózati hiba vagy időtúllépés. Itt lépett korábban demo módba. */
     return fail('Serverul nu poate fi contactat. Autentificarea nu este posibilă offline.');
   }
 
-  if(res.status===429){
-    return fail('Prea multe încercări. Așteaptă câteva minute.');
-  }
-  if(res.status>=500){
-    /* A kiszolgáló nem tud dönteni — nem döntünk helyette igennel. */
-    return fail('Serverul are o defecțiune. Autentificarea nu este posibilă acum.');
-  }
-  if(!res.ok){
-    return fail();   /* 401, 403, 400 és minden más 4xx */
-  }
+  if(res.status===429) return fail('Prea multe încercări. Așteaptă câteva minute.');
+  if(res.status>=500)  return fail('Serverul are o defecțiune. Autentificarea nu este posibilă acum.');
+  if(!res.ok)          return fail();
 
   let d=null;
   try{ d=await res.json(); }catch(e){ d=null; }
-  /* A 2xx sem elég önmagában: token nélkül nincs munkamenet. */
-  if(!d || typeof d.token!=='string' || d.token.length===0){
+  if(!d || typeof d.access_token!=='string' || typeof d.refresh_token!=='string'
+        || typeof d.expires_in!=='number' || d.expires_in<=0){
     return fail('Răspuns invalid de la server. Autentificarea a eșuat.');
   }
 
-  try{ localStorage.setItem('rpw_jwt',d.token); }
-  catch(e){ return fail('Sesiunea nu poate fi salvată în acest browser.'); }
+  /* A tokenből kiolvasott szerep és bérlő NEM jogosultság — aláírást nem
+     ellenőrzünk, mert a kliens nem birtokolja a kulcsot. A tényleges
+     döntést az RLS hozza. Itt csak azt nézzük, hogy VAN-e mihez kötni:
+     enélkül a felhasználó úgysem érne el semmit, és üres képernyőt kapna. */
+  const claims = _claims(d.access_token);
+  if(!claims)              return fail('Token invalid. Autentificarea a eșuat.');
+  if(!claims.tenant_id || !claims.role){
+    return fail('Contul nu are service sau rol atribuit. Contactează administratorul.');
+  }
+
+  try{
+    localStorage.setItem('sb_access',  d.access_token);
+    localStorage.setItem('sb_refresh', d.refresh_token);
+    localStorage.setItem('sb_expires', String(Date.now() + d.expires_in*1000));
+  }catch(e){ return fail('Sesiunea nu poate fi salvată în acest browser.'); }
   return enter(u);
 });
+
+/* A JWT középső szakasza. Aláírás-ellenőrzés NINCS és nem is lehet. */
+function _claims(token){
+  try{
+    const seg = token.split('.');
+    if(seg.length!==3) return null;
+    const b64 = seg[1].replace(/-/g,'+').replace(/_/g,'/');
+    const pad = b64.length%4===0 ? '' : '='.repeat(4-(b64.length%4));
+    const json = decodeURIComponent(atob(b64+pad).split('').map(
+      c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+    const pl = JSON.parse(json);
+    const m = pl.app_metadata || {};
+    return { sub:pl.sub, role:m.role||null, tenant_id:m.tenant_id||null };
+  }catch(e){ return null; }
+}
 
 [user,pass].forEach(el=>el.addEventListener('input',()=>{el.classList.remove('bad');err.classList.remove('show');}));
 

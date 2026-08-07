@@ -3613,7 +3613,32 @@ window.addEventListener('beforeunload',saveAll);
    dar vorbește cu API-ul Symfony în loc de Supabase. Restul logicii e neschimbat.
    RA_API gol SAU fără JWT = mod standalone (un calculator), ca până acum.        */
 const RA_API='https://api.redassistance.net/api';   // ← domeniul backend-ului Symfony
-const RA_TOK=()=>{try{return localStorage.getItem('rpw_jwt')||''}catch(e){return ''}};
+/* AUD-LIVE-P0-001 — munkamenet-őr.
+   A belépőoldal hiába zár, ha a modult közvetlen URL-lel meg lehet nyitni.
+   Érvényes, le nem járt munkamenet nélkül nincs alkalmazás. */
+const SB_URL  = 'https://xutdieglcjpnqajqhtmy.supabase.co';
+const SB_ANON = 'sb_publishable_DiqocF5n3L6x4EJrzkM47w_o8VGMtw4';
+const LOGIN_PAGE = 'rpw-login-red.html';
+
+function sbSession(){
+  try{
+    const at=localStorage.getItem('sb_access');
+    const exp=parseInt(localStorage.getItem('sb_expires')||'0',10);
+    if(!at || !exp) return null;
+    if(Date.now() >= exp) return null;          /* lejárt = nincs munkamenet */
+    return {accessToken:at, expiresAt:exp};
+  }catch(e){ return null; }
+}
+function sbSignOut(reason){
+  try{ localStorage.removeItem('sb_access'); localStorage.removeItem('sb_refresh');
+       localStorage.removeItem('sb_expires'); localStorage.removeItem('rpw_auth'); }catch(e){}
+  location.href = LOGIN_PAGE + (reason ? ('?reason='+encodeURIComponent(reason)) : '');
+}
+(function guardSession(){
+  if(!sbSession()) sbSignOut('sesiune-expirata');
+})();
+
+const RA_TOK=()=>{ const s=sbSession(); return s ? s.accessToken : ''; };
 const _hdr=()=>({'Content-Type':'application/json','Authorization':'Bearer '+RA_TOK()});
 /* AUD-P0-003 — a HTTP-státusz ellenőrzése.
    Korábban itt `.then(r=>r.json())` állt, `r.ok` vizsgálata nélkül. Egy 401
