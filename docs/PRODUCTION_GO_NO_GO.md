@@ -85,7 +85,8 @@ parancsot nem hajt végre.
 | `postMessage` boríték és origin-lista (mag) | **VALÓDI** | E5 — 21 teszt |
 | Szinkron a demonstrátorban | **HIBÁS** | `AUD-P0-003` — a folt még nincs alkalmazva |
 | Belépés a demonstrátorban | **HIBÁS** | `AUD-P0-001` — a folt még nincs alkalmazva |
-| RBAC a Symfony végpontokon | **HIÁNYZIK** | `AUD-P0-002` — a bekötés hátravan (BLK-007) |
+| RLS bérlő- és szerepkötötten | **VALÓDI, ÉLESBEN** | E4 — anon tiltva, idegen bérlő 0 sor |
+| Auditnapló szerveroldali aktorral | **VALÓDI, ÉLESBEN** | E4 — trigger írja, átírás tiltva |
 | `postMessage` a demonstrátorban | **HIBÁS** | `AUD-P0-005` — a folt még nincs alkalmazva |
 | WhatsApp | **BLOKKOLT** | BLK-001 |
 | Készlet / ERP | **BLOKKOLT** | BLK-002 |
@@ -101,7 +102,7 @@ parancsot nem hajt végre.
 | Hiba | Mag | Élesben |
 |---|---|---|
 | `AUD-P0-001` belépés nyit hibára | **zárva** (E5) | **javítva a tárolóban**, telepítve nincs |
-| `AUD-P0-002` nincs szerveroldali RBAC | **zárva** (E5) | nyitva — az RLS-szabályok **bizonyítva** (5/5), futtatás jelszó+telepítés után |
+| `AUD-P0-002` nincs szerveroldali RBAC | **zárva** (E5) | **ZÁRVA ÉLESBEN** — 002+003 lefutott, 5/5 teszt éles adaton |
 | `AUD-P0-003` néma szinkron-adatvesztés | **zárva** (E5) | **javítva a tárolóban**, telepítve nincs |
 | `AUD-P0-005` `postMessage '*'` | **zárva** (E5) | **javítva a tárolóban**, telepítve nincs |
 | `AUD-P0-004` szimulált fotó/QR | **zárva** (E5) | **javítva a tárolóban**, eszközön nem próbálva |

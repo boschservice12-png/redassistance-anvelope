@@ -3,9 +3,19 @@
 Ez az `AUD-LIVE-P0-002` bezárásának útja: az éles adatbázis addig bárki
 számára írható, amíg nincs hitelesítés, amihez az RLS-t kötni lehet.
 
-**Állapot:** a 001 migráció lefutott. **Két fiók létrehozva**, a `003`
-szabályai valós adaton **bizonyítva** (lásd lent). Hátravan: jelszó,
-telepítés, majd a `002` és `003` futtatása.
+**Állapot: BEFEJEZVE.** A 001, 002 és 003 migráció lefutott, a belépés
+éles környezetben bizonyítottan működik (auth napló: `status 200 Login`),
+és a zárás öt teszttel igazolt éles adaton.
+
+| # | Éles ellenőrzés | Eredmény |
+|---|---|---|
+| 1 | anon lát-e szetteket | **hozzáférés megtagadva** ✅ |
+| 2 | anon tud-e írni | **tiltva** ✅ |
+| 3 | admin látja a saját szettjeit | 15 ✅ |
+| 4 | idegen bérlő adminként lát-e | 0 ✅ |
+| 5 | napló átírható-e | **tiltva** ✅ |
+
+Mentés a zárás előtt: 98 sor, két időpontból (`gum_backup_20260807`).
 
 ### Létrehozott fiókok
 
