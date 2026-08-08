@@ -37,7 +37,7 @@ frontend/            az ÉLES felület
 legacy/              a ZIP-ből örökölt anyag, változatlanul
   backend-symfony/     nem fut — de az InvariantVoter és a szerveroldali
                        audit-aktor átemelésre érdemes megoldás
-harvin/v1/           a Harvin döntési mag (tiszta logika, 198 teszt)
+harvin/v1/           a Harvin döntési mag (tiszta logika, 238 teszt)
 harvin/supabase/     migrációk az éles szigorításhoz
 docs/                auditok és specifikációk
 tests/               a mag tesztjei — adatbázis nélkül futnak
@@ -63,7 +63,7 @@ A mag **egyetlen külső függőséget sem használ**, és nem igényel adatbáz
 
 ```bash
 npm install
-npm test          # 198 teszt
+npm test          # 238 teszt
 npm run typecheck
 ```
 
