@@ -3,7 +3,40 @@
 Ez az `AUD-LIVE-P0-002` bezárásának útja: az éles adatbázis addig bárki
 számára írható, amíg nincs hitelesítés, amihez az RLS-t kötni lehet.
 
-**Állapot:** `auth.users` = 0. A 001 migráció lefutott.
+**Állapot:** a 001 migráció lefutott. **Két fiók létrehozva**, a `003`
+szabályai valós adaton **bizonyítva** (lásd lent). Hátravan: jelszó,
+telepítés, majd a `002` és `003` futtatása.
+
+### Létrehozott fiókok
+
+| E-mail | Szerep | Bérlő |
+|---|---|---|
+| `boschservice12@yahoo.com` | `ROLE_ADMIN` | `f5e94d0d-7e3d-40fb-8e33-4f8b995d5793` |
+| `boschservice1141@gmail.com` | `ROLE_STOREKEEPER` | ugyanaz |
+
+Mindkettő megerősített e-maillel és `auth.identities` sorral.
+
+> **A jelszót senki nem ismeri, engem is beleértve.** Az adatbázis
+> generálta és azonnal elfelejtette. Beállítás: Supabase → Authentication
+> → Users → a sor menüjében *Send password recovery*, vagy jelszó
+> közvetlen megadása.
+>
+> Ez szándékos: ha én választanék jelszót, az bekerülne a beszélgetésbe.
+
+### A 003 szabályai bizonyítva (E5, valós adaton)
+
+Tranzakcióban alkalmazva, szimulált tokenekkel tesztelve, majd
+visszagörgetve — az éles állapot nem változott.
+
+| # | Teszt | Kapott | Elvárt | Ítélet |
+|---|---|---|---|---|
+| 1 | raktáros látja a saját bérlőjét | 15 | 15 | ✅ |
+| 2 | idegen bérlő **adminként sem** lát | 0 | 0 | ✅ |
+| 3 | szerelő nem írhatja a hivatalos rekordot | 0 | 0 | ✅ |
+| 4 | raktáros írhat a saját bérlőjén | 15 | 15 | ✅ |
+| 5 | `app_metadata` nélkül semmit nem lát | 0 | 0 | ✅ |
+
+A 2. sor a legfontosabb: a bérlőhatárt a szerep **nem** írja felül.
 
 ---
 

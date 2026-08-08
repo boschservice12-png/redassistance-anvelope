@@ -101,7 +101,7 @@ parancsot nem hajt végre.
 | Hiba | Mag | Élesben |
 |---|---|---|
 | `AUD-P0-001` belépés nyit hibára | **zárva** (E5) | **javítva a tárolóban**, telepítve nincs |
-| `AUD-P0-002` nincs szerveroldali RBAC | **zárva** (E5) | nyitva — RLS-bekötés hátravan |
+| `AUD-P0-002` nincs szerveroldali RBAC | **zárva** (E5) | nyitva — az RLS-szabályok **bizonyítva** (5/5), futtatás jelszó+telepítés után |
 | `AUD-P0-003` néma szinkron-adatvesztés | **zárva** (E5) | **javítva a tárolóban**, telepítve nincs |
 | `AUD-P0-005` `postMessage '*'` | **zárva** (E5) | **javítva a tárolóban**, telepítve nincs |
 | `AUD-P0-004` szimulált fotó/QR | **zárva** (E5) | **javítva a tárolóban**, eszközön nem próbálva |
