@@ -332,7 +332,7 @@ body{font-size:15px}
 <!-- ══ BELÉPÉS — beépítve, hogy egyetlen fájl legyen ══════════════════ -->
 <div id="raLogin" style="position:fixed;inset:0;z-index:2147483647;background:#FAF8F5;pointer-events:auto;
      display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif">
-  <form id="raLoginForm" style="width:100%;max-width:360px;padding:28px">
+  <form id="raLoginForm" novalidate style="width:100%;max-width:360px;padding:28px">
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:22px">
       <div style="width:38px;height:38px;border-radius:50%;border:3px solid #9AA1AB;position:relative">
         <div style="position:absolute;inset:6px;background:#E23636;border-radius:50%"></div>
@@ -346,7 +346,7 @@ body{font-size:15px}
          font-size:13px;padding:10px 12px;border-radius:6px;margin-bottom:16px"></div>
 
     <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">E-mail</label>
-    <input id="raUser" type="email" autocomplete="username" style="width:100%;height:42px;padding:0 12px;
+    <input id="raUser" type="text" inputmode="email" autocomplete="username" style="width:100%;height:42px;padding:0 12px;
            font-size:15px;border:1px solid #D7DBE2;border-radius:6px;margin-bottom:14px">
 
     <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Parolă</label>
@@ -359,7 +359,7 @@ body{font-size:15px}
     <div style="margin-top:16px;font-size:11px;color:#B8BCC4;text-align:center;line-height:1.6">
       Autentificarea se face pe server.<br>Fără conexiune nu se poate intra.
       <div style="margin-top:10px;font-family:ui-monospace,monospace;font-size:10px;color:#C9CDD4">
-        build B-2026-08-08-harvin2</div>
+        build B-2026-08-08-harvin3</div>
     </div>
   </form>
 </div>
@@ -378,7 +378,7 @@ body{font-size:15px}
       <div style="position:absolute;inset:5px;background:#E23636;border-radius:50%"></div>
     </div>
     <b style="font-size:14px;flex:1">Harvin</b>
-    <span style="font-family:ui-monospace,monospace;font-size:9.5px;color:#C9CDD4">B-2026-08-08-harvin2</span>
+    <span style="font-family:ui-monospace,monospace;font-size:9.5px;color:#C9CDD4">B-2026-08-08-harvin3</span>
     <button onclick="document.getElementById('harvinPanel').style.display='none'"
       style="background:none;border:0;cursor:pointer;color:#9AA1AB;font-size:17px;line-height:1">×</button>
   </div>
@@ -496,12 +496,23 @@ body{font-size:15px}
 
   document.getElementById('raLoginForm').addEventListener('submit', async function(ev){
     ev.preventDefault();
-    var u=document.getElementById('raUser').value.trim();
+    /* A böngésző automatikus kitöltése gyakran a mezőcímkét is bemásolja
+       ("E-mail: valaki@pelda.hu"), és a kettőspont miatt a cím érvénytelen
+       lesz. Nem a felhasználó hibája — ezért kihámozzuk a címet abból,
+       amit a mezőben találunk, ahelyett hogy elutasítanánk. */
+    var uNyers = document.getElementById('raUser').value || '';
+    var uTalalat = uNyers.match(/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/);
+    var u = uTalalat ? uTalalat[0].toLowerCase() : uNyers.trim();
+    /* Ha kellett hámozni, mutassuk is meg, mit küldünk — ne legyen rejtett. */
+    if(uTalalat && uTalalat[0] !== uNyers.trim()){
+      document.getElementById('raUser').value = u;
+    }
     /* A jelszó végéről is levágjuk a szóközt. Beillesztéskor gyakran
        ragad oda egy — a korábbi változat levágta, ez a különbség buktatta
        el a belépést, miközben a fiók és a jelszó helyes volt. */
     var p=document.getElementById('raPass').value.trim();
-    if(!u||!p) return shibaErr('Completează ambele câmpuri.');
+    if(!u || !/@/.test(u)) return shibaErr('Adresa de e-mail nu este validă.');
+    if(!p) return shibaErr('Completează parola.');
     var b=document.getElementById('raBtn'); b.disabled=true; b.textContent='Se deschide…';
     document.getElementById('raErr').style.display='none';
 
