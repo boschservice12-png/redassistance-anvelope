@@ -3818,12 +3818,12 @@ window.addEventListener('beforeunload',saveAll);
    telepített Symfony backendre. Ezért állt le a felhőmentés 2026-07-06-án,
    és ezért nem vette észre senki: a régi kód némán elnyelte a hibát.
    Mostantól a valódi adatbázissal beszélünk. */
-const RA_API = SB_URL + '/rest/v1';
+const SB_URL  = 'https://xutdieglcjpnqajqhtmy.supabase.co';
+const SB_ANON = 'sb_publishable_DiqocF5n3L6x4EJrzkM47w_o8VGMtw4';
+const RA_API  = SB_URL + '/rest/v1';
 /* AUD-LIVE-P0-001 — munkamenet-őr.
    A belépőoldal hiába zár, ha a modult közvetlen URL-lel meg lehet nyitni.
    Érvényes, le nem járt munkamenet nélkül nincs alkalmazás. */
-const SB_URL  = 'https://xutdieglcjpnqajqhtmy.supabase.co';
-const SB_ANON = 'sb_publishable_DiqocF5n3L6x4EJrzkM47w_o8VGMtw4';
 const LOGIN_PAGE = 'rpw-login-red.html';
 
 function sbSession(){
