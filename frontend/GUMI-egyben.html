@@ -359,7 +359,7 @@ body{font-size:15px}
     <div style="margin-top:16px;font-size:11px;color:#B8BCC4;text-align:center;line-height:1.6">
       Autentificarea se face pe server.<br>Fără conexiune nu se poate intra.
       <div style="margin-top:10px;font-family:ui-monospace,monospace;font-size:10px;color:#C9CDD4">
-        build B-2026-08-08-harvin</div>
+        build B-2026-08-08-harvin2</div>
     </div>
   </form>
 </div>
@@ -378,7 +378,7 @@ body{font-size:15px}
       <div style="position:absolute;inset:5px;background:#E23636;border-radius:50%"></div>
     </div>
     <b style="font-size:14px;flex:1">Harvin</b>
-    <span style="font-family:ui-monospace,monospace;font-size:9.5px;color:#C9CDD4">B-2026-08-08-harvin</span>
+    <span style="font-family:ui-monospace,monospace;font-size:9.5px;color:#C9CDD4">B-2026-08-08-harvin2</span>
     <button onclick="document.getElementById('harvinPanel').style.display='none'"
       style="background:none;border:0;cursor:pointer;color:#9AA1AB;font-size:17px;line-height:1">×</button>
   </div>
@@ -4053,7 +4053,11 @@ function harvinTeendok(){
 
   for(const x of set){
     if(!x || !x.setId) continue;
-    const az = x.sid || x.setId;
+    /* Két szett (nyári és téli) OSZTOZHAT ugyanazon a SZK-számon — a
+       listában így megkülönböztethetetlenek voltak. A szezon kiírása
+       teszi egyértelművé, melyikről van szó. */
+    const szezon = x.sezon ? (' · '+String(x.sezon).toUpperCase()) : '';
+    const az = (x.sid || x.setId) + szezon;
     const st = String(x.status||'').toUpperCase();
     if(st==='DELIVERED') continue;
 
@@ -4063,7 +4067,10 @@ function harvinTeendok(){
       T.push({p:1, cimke:'BIZTONSÁG', az,
         mit:'Kopáshatár — a szett nem adható ki ellenőrzés nélkül',
         mit_tegyek:'Nézd meg a mérést, és döntsd el: csere vagy írásos ügyfél-tájékoztatás.',
-        bizonyitek: (Array.isArray(x.meas)&&x.meas.length) ? 'van mérés' : 'MÉRÉS NINCS'});
+        /* Ez a mező a HIÁNYZÓ bizonyítéké. Ha a mérés megvan, ide nem
+           kerül semmi — különben a felület a meglétet figyelmeztetésként
+           mutatná: „⚠ van mérés — enélkül ez nem zárható le." */
+        bizonyitek: (Array.isArray(x.meas)&&x.meas.length) ? null : 'MÉRÉS NINCS'});
       continue;
     }
 
