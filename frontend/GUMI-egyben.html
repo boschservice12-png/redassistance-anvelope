@@ -363,6 +363,36 @@ body{font-size:15px}
 </div>
 
 <!-- Kilépés — hogy a belépés ellenőrizhető legyen, és hogy a munkamenet lezárható legyen. -->
+
+<!-- ══ HARVIN — MOST / KÖVETKEZŐ / DÖNTÉS ═══════════════════════════════
+     A döntési mag (harvin/v1/) elveit követi, a VALÓS mezőkre:
+     status, locationId, poze, meas, health, sezon.
+     Nem mond ki olyat, amit nem tud bizonyítani. -->
+<div id="harvinPanel" style="display:none;position:fixed;right:14px;bottom:14px;width:340px;
+     max-height:70vh;overflow:auto;z-index:2147483645;background:#fff;border:1px solid #E8EBEF;
+     border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.16);font-family:system-ui,sans-serif">
+  <div style="display:flex;align-items:center;gap:9px;padding:12px 14px;border-bottom:1px solid #F0F2F5">
+    <div style="width:26px;height:26px;border-radius:50%;border:2px solid #9AA1AB;position:relative;flex:none">
+      <div style="position:absolute;inset:5px;background:#E23636;border-radius:50%"></div>
+    </div>
+    <b style="font-size:14px;flex:1">Harvin</b>
+    <button onclick="document.getElementById('harvinPanel').style.display='none'"
+      style="background:none;border:0;cursor:pointer;color:#9AA1AB;font-size:17px;line-height:1">×</button>
+  </div>
+  <div id="harvinBody" style="padding:13px 14px"></div>
+</div>
+
+<button id="harvinBtn" onclick="harvinToggle()" title="Harvin"
+  style="display:none;position:fixed;right:14px;bottom:14px;z-index:2147483644;background:#1B2129;
+         color:#fff;border:0;border-radius:24px;padding:11px 17px;font-family:system-ui,sans-serif;
+         font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)">
+  ● Harvin <span id="harvinCount" style="opacity:.75"></span></button>
+
+<div id="syncBadge" title="Szinkron állapota"
+  style="display:none;position:fixed;top:10px;right:180px;z-index:2147483646;
+         font-family:system-ui,sans-serif;font-size:12px;font-weight:600;
+         padding:7px 13px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.15)"></div>
+
 <button id="raUp" onclick="raPushAll()" title="Feltölti a gépen lévő adatokat a szerverre"
   style="display:none;position:fixed;top:10px;right:86px;z-index:2147483646;background:#E23636;color:#fff;
          border:0;border-radius:6px;padding:7px 13px;font-family:system-ui,sans-serif;font-size:12px;
@@ -551,11 +581,15 @@ body{font-size:15px}
     </div>
     <div class="grow"></div>
     <div class="rolebox">
-      <label>Rol activ · RBAC demo</label>
-      <select id="roleSel" onchange="setRole(this.value)">
-        <option>MECANIC</option><option>DEPOZITAR</option><option selected>RECEPȚIE</option><option>MANAGER</option><option>ADMIN</option>
-      </select>
-      <span class="cfg" onclick="openPerm()">Configurare roluri (matrice)</span>
+      <!-- A szerepkör-választó KIVEZETVE. Korábban itt bárki ADMIN-ra
+           állíthatta magát; ma már az adatbázis a belépésből dönt, tehát
+           a legördülő nem adott jogot — de azt sugallta, hogy ad.
+           Helyette a szerverről kapott VALÓDI szerep látszik. -->
+      <label>Rol activ · de pe server</label>
+      <div id="roleSel" style="font-family:ui-monospace,monospace;font-size:12.5px;font-weight:700;
+           padding:7px 9px;background:#E8F6EC;color:#1B7A3E;border-radius:6px;letter-spacing:.03em">…</div>
+      <div style="font-size:10.5px;color:#9AA1AB;margin-top:5px;line-height:1.5">
+        Rolul vine din contul cu care ai intrat. Nu poate fi schimbat din interfață.</div>
       <button class="gobtn q" onclick="preiaDinRed()" style="margin-top:10px;width:100%;font-size:11.5px">Preia proprietar (RED)</button>
     </div>
     <div class="profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profilul meu</div>
@@ -3965,6 +3999,7 @@ async function pushDirty(){
    tudnia kell, mennyi nem ment még fel, és mi akadt el véglegesen. */
 function renderSyncBadge(){
   const el=document.getElementById('syncBadge'); if(!el)return;
+  el.style.display='block';
   const vals=[...SYNCSTATE.values()];
   const conflict=vals.filter(x=>x.state==='SYNC_CONFLICT').length;
   const failed=vals.filter(x=>x.state==='SYNC_FAILED').length;
@@ -3975,8 +4010,212 @@ function renderSyncBadge(){
       + (reauth?(' · '+reauth+' necesită autentificare'):'')
       + (conflict?(' · '+conflict+' conflict'):'')
       + (failed?(' · '+failed+' eșuat'):''));
-  el.className='badge '+((failed||conflict)?'err':pending?'warn':'ok');
+  const szin = (failed||conflict) ? ['#FDEAEA','#C81E33']
+             : pending             ? ['#FFF4E0','#8A5A00']
+             :                       ['#E8F6EC','#1B7A3E'];
+  el.style.background = szin[0]; el.style.color = szin[1];
+  el.title = failed||conflict
+    ? 'Van elakadt mentés — kattints a részletekért'
+    : (pending ? pending+' elem vár feltöltésre' : 'Minden mentve a szerverre');
 }
+
+
+/* ══════════════════════════════════════════════════════════════════════
+   HARVIN — a döntési mag felületi része.
+
+   Két szabályt tart be, ugyanazokat, mint a tesztelt mag:
+
+   1. KEMÉNY KAPU FELÜLÍRJA A SORRENDET. Ami biztonsági vagy jogi
+      akadály, az előrébb kerül, akkor is, ha egy másik ügy sürgetőbbnek
+      látszik.
+   2. NEM MOND KI OLYAT, AMIT NEM TUD BIZONYÍTANI. Ha egy bizonyíték
+      hiányzik, azt kérdésként írja ki, nem tényként.
+   ══════════════════════════════════════════════════════════════════════ */
+
+const HARVIN_ALLAPOT_SZOVEG = {
+  RECEIVED:   'átvéve, még nincs betárolva',
+  NO_DEPOSIT: 'átvéve, de nincs letét',
+  STORED:     'raktáron',
+  EVALUATED:  'kiértékelve',
+  READY:      'kész, kiadható',
+  RESERVED:   'lefoglalva időpontra',
+  PICKED:     'kiszedve',
+  DELIVERED:  'átadva'
+};
+
+function harvinTeendok(){
+  const ma = new Date();
+  const T = [];
+  const set = (Array.isArray(SETS) ? SETS : []);
+
+  for(const x of set){
+    if(!x || !x.setId) continue;
+    const az = x.sid || x.setId;
+    const st = String(x.status||'').toUpperCase();
+    if(st==='DELIVERED') continue;
+
+    /* ── 1. KEMÉNY KAPU: biztonság. A piros egészség-jelzés a kopás-
+           határra utal. Ez megelőz minden határidőt. */
+    if(String(x.health||'').toUpperCase()==='R'){
+      T.push({p:1, cimke:'BIZTONSÁG', az,
+        mit:'Kopáshatár — a szett nem adható ki ellenőrzés nélkül',
+        mit_tegyek:'Nézd meg a mérést, és döntsd el: csere vagy írásos ügyfél-tájékoztatás.',
+        bizonyitek: (Array.isArray(x.meas)&&x.meas.length) ? 'van mérés' : 'MÉRÉS NINCS'});
+      continue;
+    }
+
+    /* ── 2. Ügyfél-döntésre vár: letét nélkül a szett sorsa nyitott. */
+    if(st==='NO_DEPOSIT'){
+      T.push({p:2, cimke:'ÜGYFÉL-DÖNTÉS', az,
+        mit:'Nincs letét — a szett sorsa nyitott',
+        mit_tegyek:'Egyeztess az ügyféllel: betárolás letéttel, vagy visszavitel.',
+        bizonyitek:null});
+      continue;
+    }
+
+    /* ── 3. Időpontra lefoglalt szett: ez időérzékeny. */
+    if(st==='RESERVED'){
+      T.push({p:3, cimke:'IDŐPONT', az,
+        mit:'Lefoglalva, de még nincs kiszedve',
+        mit_tegyek:'Szedd ki a raktárból' + (x.locationId ? (' — polc: '+x.locationId) : ''),
+        bizonyitek: x.locationId ? null : 'POLC ISMERETLEN'});
+      continue;
+    }
+
+    /* ── 4. Kiszedve, de nincs továbbvive. */
+    if(st==='PICKED'){
+      T.push({p:4, cimke:'SZERELÉS', az,
+        mit:'Kiszedve, szerelésre vár',
+        mit_tegyek:'Add ki a szerelőnek, vagy zárd le a munkát.',
+        bizonyitek:null});
+      continue;
+    }
+
+    /* ── 5. Átvéve, de nincs raktárban: helyet foglal a műhelyben. */
+    if(st==='RECEIVED'){
+      T.push({p:5, cimke:'BETÁROLÁS', az,
+        mit:'Átvéve, de nincs betárolva',
+        mit_tegyek:'Tárold be — polc beolvasása szükséges.',
+        bizonyitek:(Array.isArray(x.poze)&&x.poze.length) ? null : 'ÁTVÉTELI FOTÓ NINCS'});
+      continue;
+    }
+
+    /* ── 6. Raktáron, de nincs kiértékelve: enélkül nem ígérhető semmi. */
+    if(st==='STORED' && !(Array.isArray(x.meas) && x.meas.length)){
+      T.push({p:6, cimke:'KIÉRTÉKELÉS', az,
+        mit:'Raktáron, de nincs mérés',
+        mit_tegyek:'Mérd meg a futómélységet — enélkül nem tudod, kiadható-e.',
+        bizonyitek:'MÉRÉS NINCS'});
+      continue;
+    }
+
+    /* ── 7. Szezonváltás közeleg. */
+    if(x.nextChange){
+      const d = new Date(x.nextChange);
+      if(!isNaN(d)){
+        const napok = Math.round((d - ma)/86400000);
+        if(napok >= 0 && napok <= 30){
+          T.push({p:7, cimke:'SZEZON', az,
+            mit:'Szezonváltás '+napok+' nap múlva',
+            mit_tegyek:'Vedd fel a kapcsolatot az ügyféllel időpontért.',
+            bizonyitek:null});
+        }
+      }
+    }
+  }
+  T.sort((a,b)=> a.p - b.p);
+  return T;
+}
+
+function harvinRender(){
+  const body = document.getElementById('harvinBody');
+  const cnt  = document.getElementById('harvinCount');
+  if(!body) return;
+  const T = harvinTeendok();
+  if(cnt) cnt.textContent = T.length ? ('· '+T.length) : '';
+
+  if(!T.length){
+    body.innerHTML = '<div style="font-size:13px;color:#1B7A3E">Nincs nyitott teendő a rögzített adatok alapján.</div>'+
+      '<div style="font-size:11px;color:#9AA1AB;margin-top:8px;line-height:1.6">'+
+      'Ez csak arról szól, ami rögzítve van. Ami nincs beírva, azt nem látom.</div>';
+    return;
+  }
+
+  const most = T[0];
+  const kov  = T.slice(1,4);
+  const doboz = (c,cim,tart,szin) =>
+    '<div style="margin-bottom:12px"><div style="font-family:ui-monospace,monospace;font-size:10px;'+
+    'letter-spacing:.1em;color:'+szin+';font-weight:700;margin-bottom:5px">'+c+'</div>'+
+    '<div style="font-size:13.5px;font-weight:600;line-height:1.4">'+cim+'</div>'+
+    '<div style="font-size:12.5px;color:#4B5563;line-height:1.6;margin-top:3px">'+tart+'</div></div>';
+
+  let h = doboz('MOST · '+most.cimke, most.az+' — '+most.mit, most.mit_tegyek, '#E23636');
+  if(most.bizonyitek){
+    h += '<div style="background:#FFF4E0;color:#8A5A00;font-size:11.5px;padding:8px 10px;'+
+         'border-radius:6px;margin:-4px 0 12px;line-height:1.5">⚠ '+most.bizonyitek+
+         ' — enélkül ez nem zárható le.</div>';
+  }
+  if(kov.length){
+    h += '<div style="border-top:1px solid #F0F2F5;padding-top:11px">'+
+         '<div style="font-family:ui-monospace,monospace;font-size:10px;letter-spacing:.1em;'+
+         'color:#9AA1AB;font-weight:700;margin-bottom:7px">KÖVETKEZŐ</div>';
+    for(const t of kov){
+      h += '<div style="font-size:12.5px;color:#4B5563;margin-bottom:6px;line-height:1.5">'+
+           '<b style="color:#1B2129">'+t.az+'</b> · '+t.mit+'</div>';
+    }
+    h += '</div>';
+  }
+  h += '<div style="border-top:1px solid #F0F2F5;margin-top:11px;padding-top:9px;'+
+       'font-size:11px;color:#9AA1AB;line-height:1.6">Összesen '+T.length+' nyitott teendő. '+
+       'Csak a rögzített adatokból dolgozom — amit nem írtak be, azt nem látom.</div>';
+  body.innerHTML = h;
+}
+
+/* A szerverről kapott szerep kiírása. Ez MEGJELENÍTÉS: a jogosultságot
+   az adatbázis dönti el a token alapján, nem ez a felirat. */
+function raShowRole(){
+  const el = document.getElementById('roleSel'); if(!el) return;
+  let r = null;
+  try{
+    const t = localStorage.getItem('sb_access');
+    if(t){
+      const seg = t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+      const pad = seg.length%4===0 ? '' : '='.repeat(4-(seg.length%4));
+      r = (JSON.parse(atob(seg+pad)).app_metadata||{}).role || null;
+    }
+  }catch(e){ r = null; }
+  const nev = { ROLE_ADMIN:'ADMIN', ROLE_MANAGER:'MANAGER', ROLE_RECEPTION:'RECEPȚIE',
+                ROLE_STOREKEEPER:'DEPOZITAR', ROLE_WORKER:'MECANIC' };
+  el.textContent = r ? (nev[r] || r) : 'necunoscut';
+  /* A felület saját ROLE változóját is a szerverhez igazítjuk — különben
+     a gombok egy beégetett RECEPȚIE szerep szerint viselkednének,
+     függetlenül attól, ki lépett be. A jogosultságot továbbra is az
+     adatbázis dönti el; ez csak azt szabja meg, mit MUTATUNK. */
+  if(r && nev[r] && typeof ROLE !== 'undefined' && ROLE !== nev[r]){ ROLE = nev[r]; }
+}
+setInterval(raShowRole, 3000);
+raShowRole();
+
+function harvinToggle(){
+  const p = document.getElementById('harvinPanel');
+  if(!p) return;
+  const nyit = p.style.display === 'none';
+  p.style.display = nyit ? 'block' : 'none';
+  document.getElementById('harvinBtn').style.display = nyit ? 'none' : 'block';
+  if(nyit) harvinRender();
+}
+
+/* Belépés után jelenik meg, és követi az adatot. */
+setInterval(function(){
+  const b = document.getElementById('harvinBtn');
+  const p = document.getElementById('harvinPanel');
+  if(!b||!p) return;
+  const be = (typeof sbSession==='function') && !!sbSession();
+  if(!be){ b.style.display='none'; p.style.display='none'; return; }
+  if(p.style.display==='block'){ harvinRender(); }
+  else if(b.style.display==='none'){ b.style.display='block'; harvinRender(); }
+  else { harvinRender(); }
+}, 3000);
 
 /* Kezdeti feltöltés: a gépen lévő adatok a szerverre.
    Kifejezett gombnyomás, nem automatikus — a felhő és a gép között
@@ -4046,7 +4285,15 @@ async function pullAll(){
     }
   }
 }
-if(SB){pullAll();setInterval(pushDirty,3000);setInterval(pullAll,30000);}
+if(SB){
+  pullAll();
+  renderSyncBadge();
+  setInterval(pushDirty,3000);
+  setInterval(pullAll,30000);
+  /* A jelzőnek akkor is frissülnie kell, ha épp nincs írás — különben a
+     „minden mentve" állapot sosem jelenne meg. */
+  setInterval(renderSyncBadge,2000);
+}
 
 /* ═══ BOOT + AUTOVINDECARE ═══ */
 window.addEventListener('error',function(e){
