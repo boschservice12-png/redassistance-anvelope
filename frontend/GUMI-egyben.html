@@ -358,6 +358,8 @@ body{font-size:15px}
 
     <div style="margin-top:16px;font-size:11px;color:#B8BCC4;text-align:center;line-height:1.6">
       Autentificarea se face pe server.<br>Fără conexiune nu se poate intra.
+      <div style="margin-top:10px;font-family:ui-monospace,monospace;font-size:10px;color:#C9CDD4">
+        build B-2026-08-08-harvin</div>
     </div>
   </form>
 </div>
@@ -376,6 +378,7 @@ body{font-size:15px}
       <div style="position:absolute;inset:5px;background:#E23636;border-radius:50%"></div>
     </div>
     <b style="font-size:14px;flex:1">Harvin</b>
+    <span style="font-family:ui-monospace,monospace;font-size:9.5px;color:#C9CDD4">B-2026-08-08-harvin</span>
     <button onclick="document.getElementById('harvinPanel').style.display='none'"
       style="background:none;border:0;cursor:pointer;color:#9AA1AB;font-size:17px;line-height:1">×</button>
   </div>
@@ -4205,8 +4208,10 @@ function harvinToggle(){
   if(nyit) harvinRender();
 }
 
-/* Belépés után jelenik meg, és követi az adatot. */
-setInterval(function(){
+/* Belépés után jelenik meg, és követi az adatot.
+   AZONNAL is lefut, nem csak 3 másodperc múlva — különben a felhasználó
+   azt hiszi, nincs is ott. */
+function harvinTick(){
   const b = document.getElementById('harvinBtn');
   const p = document.getElementById('harvinPanel');
   if(!b||!p) return;
@@ -4215,7 +4220,13 @@ setInterval(function(){
   if(p.style.display==='block'){ harvinRender(); }
   else if(b.style.display==='none'){ b.style.display='block'; harvinRender(); }
   else { harvinRender(); }
-}, 3000);
+}
+harvinTick();
+setInterval(harvinTick, 3000);
+/* A DOM készenlétére is várunk, ha a szkript hamarabb futna le. */
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', harvinTick);
+}
 
 /* Kezdeti feltöltés: a gépen lévő adatok a szerverre.
    Kifejezett gombnyomás, nem automatikus — a felhő és a gép között
